@@ -1,0 +1,62 @@
+2026-12-14 · InkBlade 0.1.0 · v1.5 · Unity 2022.3.62f3c1 · Input System 1.14.2 · macOS 14.6 arm64
+本机 git clone --no-local，未使用工作区 Library 或本地构建。以下为日志摘录，未上传整份编辑器日志。
+原型树 9396277^{tree} = d2bab94:InkBlade_c++ = 54086a90c2331b0df6ec71f731f3d6d0181e863c，202 个文件。
+修复前 unity-v0.1.0 = 8895b36，独立克隆快速回归 122 项、80 张图通过，Unity 首次导入退出 0。
+修复后 769dfc4，独立克隆 git fsck --full 通过，从 Entry 加载 Practice。仅在副本 Assets 内额外放入 Tools/PracticeRegression.cs。
+
+修复前。按渲染间隔分批排入事件，30 Hz 蓄力和 1.25 缩放命中不符合预期。退出 1。
+PRACTICE mode=ProcessEventsInDynamicUpdate
+PRACTICE case=0 hz=30 y=0.8 press=20ms release=502ms start=12 end=42 tier=1 hp=1000 ok=False
+PRACTICE case=1 hz=60 y=0.8 press=20ms release=502ms start=14 end=43 tier=0 hp=1000 ok=True
+PRACTICE case=2 hz=120 y=0.8 press=20ms release=502ms start=14 end=43 tier=0 hp=1000 ok=True
+PRACTICE case=3 hz=60 y=0.8 press=20ms release=1552ms start=14 end=106 tier=3 hp=482.5 ok=True
+PRACTICE case=4 hz=60 y=1.25 press=20ms release=1552ms start=14 end=106 tier=3 hp=1000 ok=False
+PRACTICE case=5 hz=30 y=0.8 press=20ms release=24ms start=0 end=13 tier=0 hp=1000 ok=True
+PRACTICE failures=2
+
+只改为固定步长分发输入，仍有缩放问题。退出 1。
+PRACTICE mode=ProcessEventsInFixedUpdate
+PRACTICE case=0 hz=30 y=0.8 press=20ms release=502ms start=11 end=40 tier=0 hp=1000 ok=True
+PRACTICE case=1 hz=60 y=0.8 press=20ms release=502ms start=13 end=42 tier=0 hp=1000 ok=True
+PRACTICE case=2 hz=120 y=0.8 press=20ms release=502ms start=14 end=43 tier=0 hp=1000 ok=True
+PRACTICE case=3 hz=60 y=0.8 press=20ms release=1552ms start=13 end=105 tier=3 hp=482.5 ok=True
+PRACTICE case=4 hz=60 y=1.25 press=20ms release=1552ms start=13 end=105 tier=3 hp=1000 ok=False
+PRACTICE case=5 hz=30 y=0.8 press=20ms release=24ms start=0 end=12 tier=0 hp=1000 ok=True
+PRACTICE failures=1
+
+同时启用世界坐标起点，原复现组退出 0。
+PRACTICE mode=ProcessEventsInFixedUpdate
+PRACTICE case=0 hz=30 y=0.8 press=20ms release=502ms start=11 end=40 tier=0 hp=1000 ok=True
+PRACTICE case=1 hz=60 y=0.8 press=20ms release=502ms start=13 end=42 tier=0 hp=1000 ok=True
+PRACTICE case=2 hz=120 y=0.8 press=20ms release=502ms start=14 end=43 tier=0 hp=1000 ok=True
+PRACTICE case=3 hz=60 y=0.8 press=20ms release=1552ms start=13 end=105 tier=3 hp=482.5 ok=True
+PRACTICE case=4 hz=60 y=1.25 press=20ms release=1552ms start=13 end=105 tier=3 hp=482.5 ok=True
+PRACTICE case=5 hz=30 y=0.8 press=20ms release=24ms start=0 end=12 tier=0 hp=1000 ok=True
+PRACTICE failures=0
+
+扩展测试早期使用场景载入当帧的时钟，曾读到 28、91 帧。改为第 5 个固定帧建立时间基准并记录实际消费时间，开发副本和独立克隆均通过。仅测试驱动允许失焦输入。
+
+最终独立克隆。虚拟键鼠、真实时钟限速、固定帧时间戳预排，退出 0。
+PRACTICE mode=ProcessEventsInFixedUpdate
+PRACTICE keyboard moved=True
+PRACTICE case=0 hz=30 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=1 hz=60 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=2 hz=120 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=3 hz=60 y=0.8 press=20ms release=1552ms received=33.3/1566.7ms held=92 tier=3 launch=8 hp=482.5 ok=True
+PRACTICE case=4 hz=60 y=1.25 press=20ms release=1552ms received=33.3/1566.7ms held=92 tier=3 launch=8 hp=482.5 ok=True
+PRACTICE case=5 hz=30 y=0.8 press=20ms release=24ms received=0.0/33.3ms held=0 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=6 hz=30 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE case=7 hz=60 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE case=8 hz=120 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE failures=0
+
+修复后快速回归
+PASS P0  Unity 2022.3.62f3c1, packages, Entry -> Practice, 60 Hz, Combat boundary
+PASS P1/P2 movement, jump, dodge, hit, armor, energy, reset
+PASS P3-01 Longsword: 3 stages, window 30, tiers, parry
+PASS P3-01 Broadsword: 2 stages, window 15, tiers, parry
+PASS P3-01 DualBlades: 5 stages, window 8, tiers, parry
+PASS Combat: 126 assertions
+PASS ART-01 Broadsword: 19 source PNGs, import settings and GUID set
+PASS ART-01 DualBlades: 22 source PNGs, import settings and GUID set
+PASS ART-01 Longsword: 39 poses, import settings, scene references and slot counts

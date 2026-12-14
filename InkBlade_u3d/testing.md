@@ -45,3 +45,17 @@ python3 Tools/check.py
 ### 本地证据
 
 2026-11-19 的 Windows 远程桌面截图含设备名片段，原件只在本机保留。公开仓库可查[当日构建与实机结果](records/testing/evidence/2026-11-19-unity-2022-windows-build.txt)。历史 JSONL 保留原始引用。
+
+### 固定帧场景回归
+
+从最新提交克隆到独立临时目录。在副本的 `InkBlade_u3d/` 内执行下列命令。测试脚本会进入 Play Mode 并退出编辑器，仅将它复制到临时工程。保留日志摘要后按[清理约定](memory.md#当前约定)收尾。
+
+```sh
+python3 Tools/check.py
+cp Tools/PracticeRegression.cs Assets/PracticeRegression.cs
+/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MacOS/Unity \
+  -batchmode -nographics -projectPath "$PWD" -logFile "$PWD/Logs-Practice.log" \
+  -executeMethod PracticeRegression.Run
+```
+
+要求 Unity 退出码为 0，日志中有 `PRACTICE failures=0`。脚本从 Entry 进入 Practice，以真实时间给渲染循环限速，在稳定的固定帧上预排虚拟键鼠事件。验证 D 键、同帧点按、30／60／120 Hz 蓄力边界，以及两种 Body 缩放下第 8 帧发射与远程扣血。测试只在副本中允许失焦时接收输入。无图形模式能检查场景组件、计时和结算，手感、视觉与双端实机仍分别记录。见[实测](records/testing/evidence/2026-12-14-fixed-practice.txt)。

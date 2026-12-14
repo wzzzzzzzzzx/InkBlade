@@ -5,8 +5,9 @@ Unity 编码前读完本页，再定位[开发文档](开发文档.md)的阶段�
 ## 当前接续
 
 - **截至 2026-12-14，P3-01 待手测复核。** 修复后的 [Play Mode 回归](records/testing/evidence/2026-12-14-p3-01-combo-and-pose.txt)已通过。上次用户手测 `TEST-P3-01-HANDS-ON` 仍记为失败。按[换装步骤](README.md#p3-01-三种武器与连段)复核通用待机、大刀两段、双刃五段、跑停身高及蓄力命中，复用原 ID 追加结果。
-- 接下来按 [P3-02](开发文档.md#蓄力)核对三档提示、移速、护甲、覆盖与位移。大刀和双刃蓄力图已绑定，独立特效与完整判定待验。先看[审查结果](架构审查.md)，其中的建议尚未改动玩法。
+- 接下来按 [P3-02](开发文档.md#蓄力)核对三档提示、移速、护甲、覆盖与位移。大刀和双刃蓄力图已绑定，独立特效与完整判定待验。[高风险复核](架构审查.md#复核进展)已覆盖固定帧输入和剑气。保留 v1.5 玩法。
 - [D-03 双端构建](records/testing/evidence/2026-12-03-d-03-build-source.txt)及实机有独立记录。旧迁移包与各阶段手测按[测试记录](testing.md)逐 ID 查最新状态，不用新包或自动结果覆盖。
+- [版本表](record.md#版本管理方案)中的 `unity-v0.1.0` 是修复前快照。接续使用本地主线最新提交，恢复前先核对远端提交号与标签。
 
 ## 当前约定
 
@@ -17,6 +18,7 @@ Unity 编码前读完本页，再定位[开发文档](开发文档.md)的阶段�
 - [WeaponInput](Assets/Scripts/Combat/WeaponInput.cs) 处理三把武器 3／2／5 段、30／15／8 帧手动窗口和每个非终段一次点按缓存。[TrainingTarget](Assets/Scripts/Combat/TrainingTarget.cs) 统一处理受击和能量。训练靶默认倒地后下一逻辑帧回满。
 - 旧版默认入口为 [main_win32.cpp](../InkBlade_c++/src/main_win32.cpp)。引用旧数值时核对 `Characters`、`Weapons`、`WeaponTunings` 及其调用处。`config/` 下的 JSON 随包复制。
 - 临时 Unity 工程随本次验证清理。先把结果和必要证据归档到主工程，再确认验证进程已结束，按完整路径移除 Hub 入口并删除本次创建的临时工程目录。最后核对这些入口和目录已移除。
+- P2-04 使用 [Input Settings](Assets/Input/InkBladeSettings.asset) 的固定帧更新，保留同帧按钮顺序。剑气从[纯 C# 轨迹](Assets/Scripts/Combat/LongswordSwordQi.cs)的世界坐标起点发出，不读取 Body 缩放。变更后运行[场景回归](testing.md#固定帧场景回归)。
 
 ## 已验收素材接入
 
@@ -32,7 +34,7 @@ Unity 编码前读完本页，再定位[开发文档](开发文档.md)的阶段�
 | [11 月 · 工程](records/decisions/2026-11.jsonl) | DEC-001 至 003 基线、双端与记录。DEC-004 → DEC-005 编辑器。DEC-006 分层。DEC-008 临时工程。 |
 | [11 月 · 练习场](records/decisions/2026-11.jsonl) | DEC-007 构图。DEC-009 跳跃。DEC-010 → DEC-012 跑步。DEC-011 闪避。DEC-013 早期练习靶。 |
 | [12 月 · P2](records/decisions/2026-12.jsonl) | DEC-014 至 016 攻防素材与动作。DEC-017 → DEC-018 接段与前移。DEC-019 至 022 半速、回满、剑气、受击与能量。 |
-| [12 月 · P3](records/decisions/2026-12.jsonl) | DEC-023 至 025 大刀、双刃与蓄力素材。DEC-026 至 027 共用输入、待机及配准。DEC-028 审查和回归流程。DEC-029 [公开仓库与版本标签](record.md#版本管理方案)。 |
+| [12 月 · P3](records/decisions/2026-12.jsonl) | DEC-023 至 025 大刀、双刃与蓄力素材。DEC-026 至 027 共用输入、待机及配准。DEC-028 审查和回归流程。DEC-029 [公开仓库与版本标签](record.md#版本管理方案)。DEC-030 固定帧输入与剑气轨迹。 |
 
 确认后原地更新对应约定，并在[决策目录](records/decisions/)追加一行。字段为 `id`、`date`、`decision`、`reason`，可附 `refs`。新决定取代旧决定时用 `supersedes` 指向旧 ID。相关取舍也可关联[复盘](retrospective.md)。
 

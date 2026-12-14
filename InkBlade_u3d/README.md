@@ -4,6 +4,8 @@ P0-01 工程版本为 `0.1.0`，使用 Unity 中国版 `2022.3.62f3c1`、内置�
 
 [项目记忆](memory.md) · [快速回归](testing.md#快速回归) · [美术与手感复核](testing.md#美术与手感复核) · [P0 至 P3-01 审查](架构审查.md)
 
+[版本表与恢复](record.md#版本管理方案) · [固定帧场景回归](testing.md#固定帧场景回归)
+
 ## 在 Mac 上打开
 
 1. 在 Unity Hub 安装并激活 `2022.3.62f3c1`。Apple Silicon Mac 选 ARM64 编辑器。需要从 Mac 构建 Windows 包时，安装同版本的 Windows Build Support (Mono)。
@@ -30,7 +32,7 @@ P0-01 工程版本为 `0.1.0`，使用 Unity 中国版 `2022.3.62f3c1`、内置�
 
 ## 输入与构建
 
-[InkBlade.inputactions](Assets/Input/InkBlade.inputactions) 的 `Gameplay` 动作表绑定了 WASD、Space、Shift、鼠标左键、G、F 和 V。当前练习场使用 WASD 走位、Space 跳跃、Shift 闪避、左键平 A 或蓄力、G 振刀。
+[InkBlade.inputactions](Assets/Input/InkBlade.inputactions) 的 `Gameplay` 动作表绑定了 WASD、Space、Shift、鼠标左键、G、F 和 V。[工程输入设置](Assets/Input/InkBladeSettings.asset)使用 Process Events In Fixed Update，按时间戳在 60 Hz 固定帧前分发事件。当前练习场使用 WASD 走位、Space 跳跃、Shift 闪避、左键平 A 或蓄力、G 振刀。
 
 在 **File → Build Settings** 选择 **Windows, Mac, Linux**，将 **Target Platform** 切到所需平台，并在 **Scenes In Build** 中依次启用 `Entry` 和 `Practice`。Mac 本机验证可选 **Apple silicon**，Windows 构建选 **Intel 64-bit**。构建菜单读取当前平台设置，并使用这份场景列表。
 
@@ -134,11 +136,11 @@ Unity 侧管理场景、输入、画面、动画、音频和构建。规则程�
 
 在 **Player → Practice Attack → Longsword Startup Advance** 可调整三段起手前移的总距离。横斩 **Slash Advance** 为 `0.08`，返斩 **Reverse Slash Advance** 为 `0.12`，重劈 **Heavy Chop Advance** 为 `0.18`，单位均为世界单位。朝向和场地边界决定实际位置变化，同纵深且在面前的训练靶会截停前移。可松开方向键，在空处完成三段普攻并对照 Player 的 X 坐标。
 
-三段地面平 A 按美术预览的 ½× 播放，横斩 36 帧、返斩 32 帧、重劈 48 帧。起手前移、出剑、扣血和收势共用同一时序。剑光随出剑出现，蓄力时剑身聚光随档位增强，蓄力释放第 8 帧从剑尖发出沿朝向飞行的剑气。沿同一纵深与靶子拉开距离，按住左键 1.5 秒以上再松手，三级剑气接触靶子会扣血并显示 **HIT**。一次释放对同一靶最多扣一次血，剑气飞完且未命中才显示 **MISS**。振刀反击见 P2-03，F/V 的技能和大招在 P4 接入。
+三段地面平 A 按美术预览的 ½× 播放，横斩 36 帧、返斩 32 帧、重劈 48 帧。起手前移、出剑、扣血和收势共用同一时序。剑光随出剑出现，蓄力时剑身聚光随档位增强，蓄力释放第 8 帧从默认姿势的剑尖位置发出剑气。起点按相对脚底的世界单位标定，缩放 Body 不改变判定。沿同一纵深与靶子拉开距离，按住左键 1.5 秒以上再松手，三级剑气接触靶子会扣血并显示 **HIT**。一次释放对同一靶最多扣一次血，剑气飞完且未命中才显示 **MISS**。振刀反击见 P2-03，F/V 的技能和大招在 P4 接入。
 
 [回满与半速复测](records/testing/evidence/2026-12-06-practice-longsword.txt) · [普攻剑光](records/testing/evidence/2026-12-06-longsword-slash.png) · [蓄力聚光](records/testing/evidence/2026-12-06-longsword-charge.png) · [飞行剑气](records/testing/evidence/2026-12-06-longsword-sword-qi.png)
 
-[输入规则](Assets/Scripts/Combat/LongswordInput.cs) · [验收记录](records/testing/evidence/2026-12-04-p2-02.txt) · [接段与前移复测](records/testing/evidence/2026-12-05-longsword-startup-advance.txt) · [二档蓄力](records/testing/evidence/2026-12-04-p2-02-charge.png) · [空中命中](records/testing/evidence/2026-12-04-p2-02-air.png) · [振刀](records/testing/evidence/2026-12-04-p2-02-parry.png)
+[输入规则](Assets/Scripts/Combat/WeaponInput.cs) · [验收记录](records/testing/evidence/2026-12-04-p2-02.txt) · [接段与前移复测](records/testing/evidence/2026-12-05-longsword-startup-advance.txt) · [二档蓄力](records/testing/evidence/2026-12-04-p2-02-charge.png) · [空中命中](records/testing/evidence/2026-12-04-p2-02-air.png) · [振刀](records/testing/evidence/2026-12-04-p2-02-parry.png)
 
 ## P2-03 攻防判定
 
