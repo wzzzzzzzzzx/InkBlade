@@ -1,0 +1,28 @@
+墨刃 · 长剑普攻预输入与剑气命中 · 2026-12-07
+Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2 / macOS 14.6 arm64
+
+由 Entry 进入 Practice，向 Input System 注入鼠标按下与松开，再推进真实练习场组件的 60 Hz 固定帧。
+分别在横斩第 2、13、22、36 帧点按，验证收招后第一帧接返斩。在返斩尾帧点按接重劈。
+连续点按同一段只接一次。第 30 帧有效、第 31 帧重新横斩；按下跨过收招后仍可短按接段。
+闪避取消、受击打断、失焦清除已缓存点按。
+同纵深分别以 2.03、3.04、4.63 世界单位测试三个蓄力档位，左右两侧均命中，分别扣 172.5、276、517.5。
+发射后转向，剑气继续沿原方向；渲染器剑气锚点逐帧与命中轨迹一致。三级在释放动作结束后仍可命中。
+贴身斩击与剑气重合只扣一次，靶子回满后同一剑气不会再扣血。遮蔽特效组件时伤害照常。
+纵深错开、射程外和背向目标保持满血，剑气到期才报告 MISS。Unity 退出码 0。
+
+INPUT_QI_CHECK early and late buffered taps, held edge, 30th/31st tick and no queued extra stages
+INPUT_QI_CHECK dodge, hitstun and focus loss discard the pending tap
+INPUT_QI_CHECK three tiers, both directions, first contact, direction locked, single close hit, refill, range/depth/rear misses and effects-independent damage
+INPUT_QI_PASS 605 assertions
+
+以下主工程与隔离工程文件逐字节一致。
+4cfd72587e7dd0655c3618ece878b62d409a97b5c1230110f7a5e67080abeb93  Assets/Scripts/Combat/LongswordInput.cs
+d3970dbfccdbe72d0dbf967a6979e1c4339ede5fe1e29a1f3e7e8ae89cbaeffe  Assets/Scripts/Combat/LongswordSwordQi.cs
+38f78653e32f1cf8b3136cfef7180850299d01f236c518fbba6d40002be70f2a  Assets/Scripts/Combat/LongswordSwordQi.cs.meta
+a38c72c152e9bc4fc8426be64d453ec5444af637bf2c3fa2cd6c29bb4b1b9e50  Assets/Scripts/PracticeAttack.cs
+495669cf9370644c567643d1bf37a7ba81fedc3cd6a01e2969bc1c19c5a4418c  Assets/Scripts/PracticeMovement.cs
+cd17532952eee269a7a5c67d72f7ce4951680d6e90012b33d202eabba66f97da  Assets/Scripts/PracticeLongswordEffects.cs
+36931e11c607c34ca090af3a9b9fd60aa9a49bf37ddd29aade068856131c1e77  Assets/Scenes/Practice.unity
+97e99e7214ab5259a93452b4cbca64e8a214ede2e162540c05371567c63bf9e4  Assets/Input/InkBlade.inputactions
+
+验证编辑器已退出，证据已归档，本轮临时工程目录与 Unity 最近项目入口均已移除。

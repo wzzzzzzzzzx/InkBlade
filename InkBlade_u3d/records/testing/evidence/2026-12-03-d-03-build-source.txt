@@ -1,0 +1,10 @@
+墨刃 D-03 双平台构建归档核对 · 2026-12-03
+隔离工程：/private/tmp/inkblade-d03.dAMXwY/Project
+两个平台的原始构建日志均报告成功，场景列表为 Entry → Practice。
+InkBlade desktop build: StandaloneOSX, version 0.1.0, Unity 2022.3.62f3c1, scenes: Assets/Scenes/Entry.unity -> Assets/Scenes/Practice.unity.
+InkBlade desktop build succeeded: StandaloneOSX, 143509291 bytes, output: /private/tmp/inkblade-d03.dAMXwY/Project/Builds/macOS/InkBlade.app.
+InkBlade desktop build: StandaloneWindows64, version 0.1.0, Unity 2022.3.62f3c1, scenes: Assets/Scenes/Entry.unity -> Assets/Scenes/Practice.unity.
+InkBlade desktop build succeeded: StandaloneWindows64, 120281467 bytes, output: /private/tmp/inkblade-d03.dAMXwY/Project/Builds/Windows/InkBlade.exe.
+对照隔离构建保留的主工程清单和构建快照：153 个条目中仅 Assets/Editor/DesktopBuild.cs 不同。差异是构建场景顺序核对和日志；清单中的其余文件哈希相同。
+隔离构建与主工程 Builds/D-03 归档逐文件 SHA-256 一致：macOS 135 个文件、Windows 130 个文件（忽略 .DS_Store）。
+Windows 与 macOS 的实际运行结果以用户反馈及当日测试记录为准。

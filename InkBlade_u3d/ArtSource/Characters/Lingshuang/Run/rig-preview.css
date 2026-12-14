@@ -1,0 +1,33 @@
+:root {
+    color-scheme: light dark;
+    --background: #fff;
+    --foreground: #23252a;
+    --muted-foreground: #5e6570;
+    --border: #d1d8dc;
+    --font-size-base: 15px;
+    --viz-series-2: #946315;
+    --viz-series-3: #b53674;
+    background: var(--background);
+    color: var(--foreground);
+    font: 15px/1.5 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #1e262e;
+        --foreground: #e9eef3;
+        --muted-foreground: #b1bbc5;
+        --border: #57616c;
+        --viz-series-2: #f3cb55;
+        --viz-series-3: #f280b4;
+    }
+}
+body { max-width: 780px; margin: 25px auto; padding: 0 18px; }
+h2, h3 { margin: 0; font-weight: 600; }
+.viz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.text-small { font-size: .86rem; }
+.text-muted { color: var(--muted-foreground); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.form-range { display: block; margin: 0; accent-color: var(--foreground); }
+.btn { padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font: inherit; }
+.btn-primary, .btn[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; }

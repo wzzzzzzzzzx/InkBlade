@@ -1,0 +1,34 @@
+墨刃 D-02 凌霜新版横斩｜2026-12-02
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal
+
+素材来源：ArtSource/Characters/Lingshuang/Longsword/sprites.json 与 Preview/supplements.js。
+0-based art tick by 1-based logic frame: 0, 1, 2, 3, 3, 5, 5, 7, 8, 9, 10, 11, 12, 13, 14, 14, 14, 14
+t=00 key Frames/slash-00.png
+t=03 key Frames/slash-03.png
+t=05 key Frames/slash-05.png
+t=07 key Frames/slash-07.png
+t=10 key Frames/slash-10.png
+t=14 key Frames/slash-14.png
+t=01 tween Preview/tweens-3.png x=0 y=0 w=448 h=368
+t=02 tween Preview/tweens-3.png x=448 y=0 w=448 h=368
+t=08 tween Preview/tweens-3.png x=896 y=0 w=448 h=368
+t=09 tween Preview/tweens-3.png x=1344 y=0 w=448 h=368
+t=11 tween Preview/tweens-1.png x=0 y=0 w=448 h=368
+t=12 tween Preview/tweens-1.png x=448 y=0 w=448 h=368
+t=13 tween Preview/tweens-1.png x=896 y=0 w=448 h=368
+关键图 896×736，193 PPU。补间图 448×368，96.5 PPU。归一化脚底锚点为 (410/896, 86/736)。
+六张关键图与源 PNG 逐字节一致，七张补间与图集对应图块的 RGBA 像素完全一致。
+素材刻度 0–17 对应逻辑帧 1–18。刻度 18 是返斩入口，本段结束后回到待机。
+战斗程序集源码、输入资产、长剑倍率资产和场景现有参数均通过哈希或场景差异校验。
+
+D02_ART_CHECK Entry -> Practice; 18 slots, 13 sprites, verified pivot, world scale and 60 Hz
+D02_ART_CHECK from spawn, MISS at frame 8, 1000 HP
+D02_ART_CHECK right-facing, all rendered sprite slots, hit at 6, 885 HP; held LMB did not retrigger
+D02_ART_CHECK left-facing, all rendered sprite slots, hit at 6, 770 HP
+D02_ART_CHECK off-depth, MISS at frame 8, 770 HP; all rendered sprite slots return to idle
+D02_ART_PASS，Unity 退出码 0。
+三张截图为 1088×612 Game 视图第 8 逻辑帧，记录两个方向的横斩命中与出生点打空。
+
+归档与清理
+已核对主工程场景引用、精灵、记录与三张截图。验证进程退出后检查本次完整路径，Unity Hub 无对应记录，隔离目录已删除并复查。

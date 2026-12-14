@@ -1,0 +1,42 @@
+墨刃 · P3-01 待机、连段和双刃配准复测 · 2026-12-14
+Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2 / macOS arm64
+
+从 Entry 进入 Practice 验证长剑。大刀、双刃测试场景使用 Practice 的副本，仅替换 Practice Loadout 的武器引用。通过 Input System 注入键鼠事件，按固定帧推进真实场景组件并检查实际 SpriteRenderer。
+三把武器开场、完整连段后以及一档蓄力后均使用通用待机图。用动作中的点按接完长剑三段、大刀两段与双刃五段，检查同段连续点按只接一次、每段只扣血一次。
+大刀各段扣血 149.5／230，一档蓄力扣 230。双刃各段扣血 69／69／92／92／138，一档蓄力扣 172.5。长剑也逐段及一档回归。30／15／8 帧手动窗口的最后一帧接段，下一帧重新从第一段开始。
+双刃通过实际键盘输入进入六帧跑步，松键恢复通用待机。22 张运行时精灵均导入为 170 PPU，站姿与腾空样本的锚点匹配。用透明 PNG 轮廓作额外对照，双刃起势的地面轴至头顶从约 2.124 调整到 2.435 世界单位，通用待机约 2.453，六帧跑步约 2.378–2.451。腾空两张的可见鞋底离地约 0.094／0.065。
+测试时 Unity 退出码 0。主工程脚本、武器资产、Practice 场景和 22 个导入文件与隔离工程逐字节一致，双刃运行时 PNG 与正式素材一致。
+
+P301_FIX_CHECK Longsword buffered all stages and hit once each; charge and shared idle
+P301_FIX_CHECK Longsword last post-recovery tick 30 accepts a tap; first expired tick starts over
+P301_FIX_CHECK Broadsword buffered all stages and hit once each; charge and shared idle
+P301_FIX_CHECK Broadsword last post-recovery tick 15 accepts a tap; first expired tick starts over
+P301_FIX_CHECK DualBlades buffered all stages and hit once each; charge and shared idle
+P301_FIX_CHECK DualBlades last post-recovery tick 8 accepts a tap; first expired tick starts over
+P301_FIX_CHECK dual blades run-to-idle via actual keyboard; original body height at ground
+P301_FIX_PASS 175 assertions
+
+5ec7cedb6d0ffc9f09ee1f23fad145af90d9cb395ae29b9615ac645567efec0a  Assets/Scripts/Combat/WeaponInput.cs
+6fc594e2d02df90fa76f49531f65f068cd441497ad959631531caaa8139d52ba  Assets/Scripts/PracticeAttack.cs
+fe2b30494870706d581d26224373f7bf9db69a9094ca4396b5baf25ac2eb1ea5  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/cross-cut.png.meta
+72e8b3965ed8bf3a6fe1432e5192d319d59e5898ec8d302d25b924538f636819  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/cross-link.png.meta
+d5edeaad1a7e88708d1c4bbf39bc70a3d798082725f6605a0240f587576b70b2  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/cross-load.png.meta
+2d2e2b48b015c5b18befd4839a4016962a35699e24b1dff1680cd0b2cb9b4890  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/left-cut.png.meta
+cf5857b5cbfc6684f3b92352c696b887c587ef64133d67ee2c5571cf103e16d8  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/left-link.png.meta
+a6943c89721cbd100780befa95f8edf0324bbd9a6a1bd7f2dc7c4d1cf7ca0485  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-charge.png.meta
+110affacf7f9a813ea8e6f7d19182c1fbd165964c5bd445e9e63fb1929ad243c  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-check.png.meta
+551d7d74dd14904f39c2c92df5daca80c07663250cbc5c799614d80fe6563664  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-cut.png.meta
+4ae05b9596b927921fd514d226e069d3e26104c9ad42d79b185d4fb5e3951c3a  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-drive.png.meta
+d3d8626df763eef04ca704ebfe8925bf03afc00e5dcb4c359c88c96e2b6ab095  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-flight.png.meta
+6f9f5f0c465778711aa26732e878c28933d620cf0742a443e00d14f93650d83c  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/light-land.png.meta
+ceaba452ae25e31d59809a84a096be1981ee2e18face639e304259daf0c1f5b2  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/ready.png.meta
+e51a223fe536dad6b0797c93c6b00ef04d8cd9ef98310663bf24decab8d84deb  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/right-cut.png.meta
+f9987b6e9501767c5801ab57c392035dd8c93702e3abe31068805eb364941325  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/right-link.png.meta
+0f22d443d66366cd008664c96a952c8ac212584befa726fa4b79baf139df99d1  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/right-load.png.meta
+4777e2effd4305703931faa9d6cd6cb672abac5e7fb8d5983d0deb47dfdffb48  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/spin-back.png.meta
+046ff1f48fd0bfd890763406b3a17e4f60438679f6aa1fc96b3e8403a9efe326  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/spin-link.png.meta
+f489733379e9dec439cbf78842facc47e775b1ecc024ca467bfbdacde26a9765  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/spin-open.png.meta
+02bd6d718fe8fcd6015e1eb56aa5fb27ec4cca7d432f419fea4d3a57961acd95  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/spin-turn.png.meta
+1a8cdebc5be4b656a2d93c98cd0dabdbda7736eb689c230a88b941b9d0e015ce  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/thrust-follow.png.meta
+21b499ae8059824947413bfb020f58de5f9d71d7430a58c5571b9abd269e96fd  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/thrust-point.png.meta
+2173818b039f3edeb334d604a292f3031e97c5c13a7633281f7db1503f5cbcf4  Assets/Sprites/Practice/LingshuangWeapons/DualBlades/thrust-step.png.meta

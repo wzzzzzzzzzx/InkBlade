@@ -1,0 +1,31 @@
+墨刃 P2-03 攻防判定｜2026-12-09
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal，Unity Editor Play Mode
+
+训练场参数｜普通击退 0.18，重劈 0.45。蓄力一至三级击退为 0.45／0.60／0.75，三级离地峰值 0.90、24 帧。振刀弹开 0.60，长剑反击范围 2.10，反击节奏 5／1／8。受击框半宽 0.20、半纵深 0.10、高 1.70。横向攻击框长度 1.52，与受击框相交即可接触；脚底纵深容差按当前组件值核对。
+运行侧｜训练靶使用固定时序并默认被动。捕获生命值、护甲、动作和高度分别核对状态。训练靶保留素心图，凌霜已接入反击、受击和倒地图。
+
+纯 C#｜Unity 随附 mcs/mono
+PASS charge/parry frames 2/3/12/13 and automatic counter; normal interrupts parry; armor takes damage, keeps charge/release and consumes one layer; unarmored hit interrupts; lethal overrides armor.
+PASS charged hit interrupts normal, knockback 0.75, launch 0.9 over 24 frames, edge clamp and damage reduction.
+PASS forward/depth/height/out-of-arena misses; actual dodge frame 7 skips damage and reaction, frame 8 accepts same segment, repeated contact is ignored, next segment is independent.
+PASS swept sword qi shares defense and out-of-arena checks; a parry stops it and blade-plus-projectile resolves once.
+
+Unity Game 视图｜从 Entry 经实际键鼠绑定进入 Practice
+P203_CHECK Entry, passive default, miss by distance, 115 damage on frame 11, one segment, 0.18 push, real hitbox overlay.
+P203_CHECK depth separation misses; outside-arena target protected even with overlapping boxes.
+P203_CHECK ordinary slash breaks active dummy parry and deals 115.
+P203_CHECK real G parries charged dummy swing: zero damage, stagger/push, automatic counter for 138.
+P203_CHECK normal damage consumes armor layer while dummy continues charging.
+P203_CHECK player holds left mouse through normal hit; 85 damage consumes a layer and the charge continues.
+P203_CHECK dummy parries real charge release, cancels blade/qi, counters for 102.
+P203_CHECK dummy dodge mode protects through frame 7, then same player slash hits on frame 8.
+P203_CHECK same dummy slash meets actual Shift dodge frames 7 and 8: 900 then 815 HP.
+P203_CHECK charged tier 3 interrupts normal for 382.5, launches 0.9, lands after 24 frames.
+P203_CHECK flying sword qi retains ranged damage from spawn and one hit.
+P203_CHECK last 1 HP clamps to zero, default refill next tick, opt-out retains Knockdown and completes round.
+P203_PASS，Unity 退出码 0。
+截图为 1088×612 Game 视图，已归档主动攻击框、振刀成功、护甲耗层和三级蓄力击飞。
+
+归档与清理
+主工程纯 C# 再编译及测试通过，场景、素材、脚本与已测副本逐字节核对。隔离工程退出，核对 Unity Hub 无该路径，临时目录已清理。

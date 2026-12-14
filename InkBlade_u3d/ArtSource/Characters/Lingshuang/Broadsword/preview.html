@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凌霜 · 大刀横展接砸地</title>
+<style>
+  :root { color-scheme:light; color:#203a34; background:#edf2ed; font:15px/1.55 system-ui,"PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { max-width:1240px; margin:auto; padding:clamp(12px,3vw,32px); }
+  h1 { margin:0 0 .35rem; font-size:clamp(24px,4vw,38px); }
+  p { margin:.4rem 0; color:#506861; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+  nav { margin:14px 0 10px; }
+  button,select { padding:6px 9px; border:1px solid #b7cbc1; border-radius:7px; color:inherit; background:#fff; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"],#play { color:#fff; background:#24554a; border-color:#24554a; }
+  button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #267764; outline-offset:3px; }
+  section { border:1px solid #c6d7ce; border-radius:11px; overflow:hidden; background:#fff; }
+  .stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:#c6d7ce; }
+  figure { margin:0; min-width:0; }
+  figcaption { padding:6px 13px; font-weight:650; background:#f5f8f3; }
+  canvas { display:block; width:100%; height:auto; background:#fafcf8; }
+  #character { background:#253635; }
+  .controls { padding:12px clamp(10px,3vw,19px) 15px; }
+  .status { justify-content:space-between; font-variant-numeric:tabular-nums; }
+  #seek { width:100%; margin:8px 0; }
+  label { display:inline-flex; gap:4px; align-items:center; }
+  input { accent-color:#28695b; }
+  #phases { display:flex; gap:1px; margin:4px 0 10px; border-radius:4px; overflow:hidden; }
+  #phases span { min-width:0; flex-basis:0; padding:2px 0; background:#e9efe9; text-align:center; color:#4a6259; font-size:12px; white-space:nowrap; overflow:hidden; }
+  #phases .swing { background:#f7e7ce; }
+  #phases .current { box-shadow:inset 0 -3px #377b6b; font-weight:700; }
+  #markers { margin-top:11px; }
+  #markers button { padding:3px 6px; font-size:12px; }
+  #note,#sprite-state { font-size:13px; }
+  @media(max-width:650px) { .stages { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>凌霜 · 大刀横展接砸地</h1>
+  <p>两侧共享进度。先用默认 ⅔× 看连段，再逐帧看双手持刀、横展和砸地点。<a href="V3/preview.html">打开 V3 整帧重绘版</a></p>
+  <nav class="row" aria-label="选择动作">
+    <button type="button" data-mode="combo" aria-pressed="true">两段连播</button>
+    <button type="button" data-mode="slash" aria-pressed="false">只看横展</button>
+    <button type="button" data-mode="slam" aria-pressed="false">只看砸地</button>
+  </nav>
+  <section aria-label="骨架与角色对照">
+    <div class="stages">
+      <figure><figcaption>已验收骨架</figcaption><canvas id="stage" width="880" height="388" role="img" aria-label="大刀动作骨架"></canvas></figure>
+      <figure><figcaption>凌霜 · 透明角色关键图</figcaption><canvas id="character" width="880" height="388" role="img" aria-label="凌霜大刀动作角色预览"></canvas></figure>
+    </div>
+    <div class="controls">
+      <div class="row status"><strong id="pose"></strong><span id="clock"></span></div>
+      <input id="seek" type="range" min="0" step="1" value="0" aria-label="拖动进度并暂停">
+      <div id="phases" aria-label="起手、活跃和收势区间"></div>
+      <div class="row">
+        <button type="button" id="play">播放</button>
+        <button type="button" id="back">← 上一帧</button>
+        <button type="button" id="next">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1× · 原速</option><option value="0.6666666666666666" selected>⅔× · 默认</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input type="checkbox" id="guides" checked> 显示刀光与落点</label>
+        <label><input type="checkbox" id="plain"> 纯色背景</label>
+        <label><input type="checkbox" id="loop" checked> 循环</label>
+      </div>
+      <div id="markers" class="row" aria-label="跳到关键姿势"></div>
+      <p id="sprite-state">正在载入透明角色图…</p>
+      <p id="note"></p>
+    </div>
+  </section>
+</main>
+<script src="../../../Weapons/Broadsword/broadsword-rig-data.js"></script>
+<script src="../../../Weapons/Broadsword/broadsword-rig-motion.js"></script>
+<script src="../../../Weapons/Broadsword/broadsword-rig-preview.js"></script>
+<script src="sprites.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+墨刃 P2-02 基础键鼠｜2026-12-04
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal，Unity Editor Play Mode
+
+素材｜22 张运行时 PNG 均与已验收源图逐字节相同。地面图 193 PPU，枢轴从左上角为 (410,650)。空中斩与收剑分别为 (410,524)、(410,520)，只把 ArenaJump 高度应用一次。
+实现｜LongswordInput 按完成的固定帧间隔计算档位。后续段时长为 5/3/8 与 8/4/12，蓄力释放为 7/4/13，空中平 A 为 6/4/10，振刀为 2/10/8。
+接入范围｜练习场使用原有近身范围，空中出剑高度限于 1.8 世界单位。键鼠取消接入 Shift；F/V 的动作和资源在 P4 接续。剑气、击退、护甲与振刀成功后的反击按后续条款接入。
+
+纯 C#｜Unity 随附 mcs/mono
+PASS 0/29/30/59/60/89/90/160 completed ticks, no automatic release, correct highest tier; discarded press cannot release.
+PASS combo last active tick rejected, following 12 frame window inclusive, third stage wraps, expired input starts first stage.
+PASS air press, jump landing cancel, cost guard, protected startup/active, normal/charge/air recovery, heavy chop allows Skill/Dodge and disallows Ultimate, G active frames 3-12.
+
+Unity Game 视图｜实际键鼠绑定与固定帧对照
+P202_CHECK real same-tick LMB tap, 115 damage; late-window reverse, heavy chop 172.5; Shift rejected in startup/active and accepted in first recovery.
+P202_CHECK held 29 ticks at release, ground normal. Waiting through the last combo frame restarts at first slash.
+P202_CHECK held 59/60 ticks for charge tiers 1/2, released tier 2 for 276, first recovery Shift succeeds.
+P202_CHECK Space then LMB air normal, mirrored approved slash and local pivot, one hit; Shift cancels air recovery and landing recovery.
+P202_CHECK G puts parry active at 3-12, recovers at 13, idle after 20, passive target at 1000.
+P202_PASS，Unity 退出码 0。
+截图为 1088×612，从同次 Play Mode 保存二档蓄力、空中第 7 帧命中和 G 的第 3 帧。
+
+归档与清理
+主工程源码已重新编译并通过测试。退出隔离工程后复查 Unity Hub 配置和临时目录，归档与清理完成。

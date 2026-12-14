@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凌霜 · 空中平 A 与攻防动作</title>
+<style>
+  :root { color-scheme:light; color:#213831; background:#edf1ec; font:15px/1.55 system-ui,"PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { max-width:1220px; margin:auto; padding:clamp(12px,3vw,34px); }
+  h1 { margin:0 0 .35rem; font-size:clamp(24px,4vw,36px); }
+  p { margin:.4rem 0; color:#4c655b; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  nav { margin:14px 0 10px; }
+  button,select { border:1px solid #b4c9bd; border-radius:7px; background:white; color:inherit; padding:6px 9px; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"],#play { color:white; background:#22544a; border-color:#22544a; }
+  button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #247363; outline-offset:3px; }
+  section { background:white; border:1px solid #c8d8cf; border-radius:12px; overflow:hidden; }
+  .stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:#c8d8cf; }
+  figure { margin:0; min-width:0; }
+  figcaption { background:#f6f9f4; padding:6px 14px; font-weight:650; }
+  canvas { display:block; width:100%; height:auto; background:#fcfdfb; }
+  #character { background:#253635; }
+  .controls { padding:13px clamp(10px,3vw,20px); }
+  .status { justify-content:space-between; font-variant-numeric:tabular-nums; }
+  #seek { width:100%; margin:8px 0 10px; accent-color:#22544a; }
+  #keys { margin:10px 0; }
+  #keys button { font-size:13px; }
+  #keys .render-key { border-color:#279189; background:#e8f4ef; font-weight:650; }
+  #detail,#assets-state { font-size:13px; }
+  @media(max-width:620px) { .stages { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>凌霜 · 空中平 A 与攻防动作</h1>
+  <p>左侧显示连续骨架，右侧显示 7 张角色关键图及过渡预演。两侧共用播放进度。</p>
+  <nav id="modes" class="row" aria-label="选择动作"></nav>
+  <section aria-label="骨架与角色对照">
+    <div class="stages">
+      <figure><figcaption>已验收骨架</figcaption><canvas id="rig" width="840" height="400" aria-label="动作骨架"></canvas></figure>
+      <figure><figcaption>凌霜 · 透明角色素材</figcaption><canvas id="character" width="840" height="400" aria-label="凌霜角色动作"></canvas></figure>
+    </div>
+    <div class="controls">
+      <div class="row status"><strong id="pose"></strong><span id="clock"></span></div>
+      <input id="seek" type="range" min="0" value="0" step="1" aria-label="拖动进度并暂停">
+      <div class="row">
+        <button id="play" type="button">播放</button>
+        <button id="back" type="button">← 上一帧</button>
+        <button id="next" type="button">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input id="fx" type="checkbox" checked> 动作提示</label>
+        <label id="target-option" hidden><input id="target" type="checkbox" checked> 训练靶参照</label>
+      </div>
+      <div id="keys" class="row" aria-label="跳到关键姿势"></div>
+      <p id="assets-state" aria-live="polite">正在载入透明角色图…</p>
+      <p id="detail"></p>
+    </div>
+  </section>
+</main>
+<script src="../../../../Weapons/Longsword/followups-rig-data.js"></script>
+<script src="../../../../Weapons/Longsword/followups-rig-preview.js"></script>
+<script src="sprites.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

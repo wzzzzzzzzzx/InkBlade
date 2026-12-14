@@ -1,0 +1,15 @@
+保存后的测试项目配置
+m_EditorVersion: 2022.3.62f3c1
+    "com.unity.inputsystem": "1.14.2",
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+  - enabled: 1
+    path: Assets/Scenes/Entry.unity
+  - enabled: 1
+    path: Assets/Scenes/Practice.unity
+
+复测时的 Unity 编辑器日志摘录
+Successfully changed project path to: InkBlade_2022_test
+Loaded scene 'Assets/Scenes/Practice.unity'
+
+用户确认重新打开项目后，场景切换与 WASD 反馈仍正常。

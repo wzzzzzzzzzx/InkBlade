@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凌霜 · 长剑动作预览</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #edf0eb; color: #1a2d28; --muted: #516761; --line: #cbd8ce; --ink: #20473f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1080px; margin: 0 auto; padding: clamp(18px,4vw,42px) clamp(12px,3vw,26px) 34px; }
+  h1 { font-size: clamp(27px,4vw,40px); margin: 0 0 10px; letter-spacing: -.04em; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button, select { font: inherit; padding: 6px 10px; background: #fff; color: #1a2d28;
+    border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  button:hover, select:hover { border-color: #76988a; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #2d827d; outline-offset: 3px; }
+  button[aria-pressed="true"], #play { background: var(--ink); color: #f7faf7; border-color: var(--ink); }
+  section { margin-top: 13px; background: #f8faf5; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--line); }
+  figure { margin: 0; min-width: 0; }
+  figcaption { background: #f8faf5; padding: 5px 12px; font-weight: 600; }
+  canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #192b2c; }
+  .panel { padding: 13px clamp(10px,2.4vw,22px) 16px; }
+  .status { justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #pose { color: #1a2d28; }
+  #seek { display: block; width: 100%; margin: 8px 0 11px; }
+  input { accent-color: #275f57; }
+  label { display: inline-flex; align-items: center; gap: 4px; }
+  #tiers { margin-top: 10px; }
+  [hidden] { display: none !important; }
+  p { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+  #markers { margin-top: 10px; gap: 5px; }
+  #markers button { padding: 4px 7px; font-size: 12px; }
+  @media (max-width: 620px) { .stages { grid-template-columns: 1fr; } }
+  @media (max-width: 540px) { button, select { padding-inline: 7px; } .status { gap: 2px 8px; font-size: 13px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>凌霜 · 长剑动作预览</h1>
+  <nav class="row" aria-label="选择动作">
+    <button data-mode="combo" aria-pressed="true">三段连播</button>
+    <button data-mode="slash" aria-pressed="false">横斩</button>
+    <button data-mode="reverse" aria-pressed="false">返斩</button>
+    <button data-mode="chop" aria-pressed="false">重劈</button>
+    <button data-mode="charge" aria-pressed="false">蓄力与剑气</button>
+  </nav>
+  <section aria-label="凌霜动作播放器">
+    <div class="stages">
+      <figure>
+        <figcaption>原版 · 关键帧</figcaption>
+        <canvas id="original" width="960" height="540" role="img" aria-label="凌霜长剑动作原版"></canvas>
+      </figure>
+      <figure>
+        <figcaption>新版 · 补间帧</figcaption>
+        <canvas id="stage" width="960" height="540" role="img" aria-label="凌霜长剑动作补间版"></canvas>
+      </figure>
+    </div>
+    <div class="panel">
+      <div class="row status"><strong id="pose">载入角色素材…</strong><span id="clock"></span></div>
+      <input id="seek" type="range" min="0" value="0" step="1" aria-label="拖动进度条并暂停">
+      <div class="row">
+        <button id="play" type="button">暂停</button>
+        <button id="back" type="button" aria-label="上一帧">← 上一帧</button>
+        <button id="next" type="button" aria-label="下一帧">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input id="effects" type="checkbox" checked> 显示特效</label>
+        <label><input id="plain" type="checkbox"> 纯色背景</label>
+      </div>
+      <div id="tiers" class="row" hidden aria-label="选择蓄力档位">
+        <button data-tier="0" aria-pressed="false">一档 · 0.5 秒</button>
+        <button data-tier="1" aria-pressed="false">二档 · 1.0 秒</button>
+        <button data-tier="2" aria-pressed="true">三档 · 1.5 秒</button>
+      </div>
+      <div id="markers" class="row" aria-label="跳到角色关键姿势"></div>
+      <p id="note">预览沿用已验收的骨架时序。拖动进度条或点关键姿势可暂停检查。</p>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="sprite-data">
+{
+  "schema": "inkblade/character-weapon-sprites/1",
+  "status": "approved",
+  "approvedDate": "2026-12-01",
+  "sourceRig": "../../../Weapons/Longsword/longsword-rig.json",
+  "character": "凌霜",
+  "weapon": "长剑",
+  "facing": "left",
+  "tickRate": 60,
+  "canvasPx": [
+    896,
+    736
+  ],
+  "pivotTopLeftPx": [
+    410,
+    650
+  ],
+  "unityPivot": [
+    0.4575892857142857,
+    0.11684782608695654
+  ],
+  "pixelsPerUnit": 193,
+  "normalOrder": [
+    "slash",
+    "reverse",
+    "chop"
+  ],
+  "clips": {
+    "slash": {
+      "label": "一段 · 横斩",
+      "phases": [
+        5,
+        3,
+        10
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/slash-00.png",
+          "label": "持剑准备",
+          "rootForward": 0,
+          "tip": [
+            194,
+            267
+          ],
+          "guard": [
+            372,
+            340
+          ]
+        },
+        {
+          "t": 3,
+          "file": "Frames/slash-03.png",
+          "label": "回身引剑",
+          "rootForward": -0.04
+        },
+        {
+          "t": 5,
+          "file": "Frames/slash-05.png",
+          "label": "跨步出剑",
+          "rootForward": 0.01
+        },
+        {
+          "t": 7,
+          "file": "Frames/slash-07.png",
+          "label": "横斩越过身前",
+          "rootForward": 0.17,
+          "tip": [
+            78,
+            333
+          ],
+          "guard": [
+            280,
+            331
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/slash-10.png",
+          "label": "止剑卸力",
+          "rootForward": 0.24
+        },
+        {
+          "t": 14,
+          "file": "Frames/slash-14.png",
+          "label": "后脚跟进",
+          "rootForward": 0.2,
+          "tip": [
+            217,
+            495
+          ],
+          "guard": [
+            314,
+            409
+          ]
+        },
+        {
+          "t": 18,
+          "file": "Frames/reverse-00.png",
+          "label": "转腰接返斩",
+          "rootForward": 0.16
+        }
+      ]
+    },
+    "reverse": {
+      "label": "二段 · 返斩",
+      "phases": [
+        5,
+        3,
+        8
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/reverse-00.png",
+          "label": "接横斩余势",
+          "rootForward": 0.16
+        },
+        {
+          "t": 3,
+          "file": "Frames/reverse-03.png",
+          "label": "扣腕回带",
+          "rootForward": 0.14
+        },
+        {
+          "t": 5,
+          "file": "Frames/reverse-05.png",
+          "label": "反向发力",
+          "rootForward": 0.22
+        },
+        {
+          "t": 7,
+          "file": "Frames/reverse-07.png",
+          "label": "回斩挑起",
+          "rootForward": 0.28,
+          "tip": [
+            165,
+            239
+          ],
+          "guard": [
+            345,
+            294
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/reverse-10.png",
+          "label": "顺势提剑",
+          "rootForward": 0.3
+        },
+        {
+          "t": 13,
+          "file": "Frames/reverse-13.png",
+          "label": "抬剑接续",
+          "rootForward": 0.3,
+          "tip": [
+            276,
+            131
+          ],
+          "guard": [
+            371,
+            251
+          ]
+        },
+        {
+          "t": 16,
+          "file": "Frames/chop-00.png",
+          "label": "衔接上举",
+          "rootForward": 0.3
+        }
+      ]
+    },
+    "chop": {
+      "label": "三段 · 重劈",
+      "phases": [
+        8,
+        4,
+        12
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/chop-00.png",
+          "label": "接返斩提剑",
+          "rootForward": 0.3
+        },
+        {
+          "t": 4,
+          "file": "Frames/chop-04.png",
+          "label": "抬剑蓄势",
+          "rootForward": 0.26
+        },
+        {
+          "t": 8,
+          "file": "Frames/chop-08.png",
+          "label": "踏步下劈",
+          "rootForward": 0.35
+        },
+        {
+          "t": 10,
+          "file": "Frames/chop-10.png",
+          "label": "重心下压",
+          "rootForward": 0.48,
+          "tip": [
+            155,
+            487
+          ],
+          "guard": [
+            383,
+            381
+          ]
+        },
+        {
+          "t": 13,
+          "file": "Frames/chop-13.png",
+          "label": "刹住下劈",
+          "rootForward": 0.5
+        },
+        {
+          "t": 18,
+          "file": "Frames/chop-18.png",
+          "label": "收剑回身",
+          "rootForward": 0.48
+        },
+        {
+          "t": 21,
+          "file": "Frames/chop-21.png",
+          "label": "跟步回稳",
+          "rootForward": 0.51,
+          "tip": [
+            208,
+            340
+          ],
+          "guard": [
+            347,
+            346
+          ]
+        },
+        {
+          "t": 24,
+          "file": "Frames/chop-24.png",
+          "label": "收势站定",
+          "rootForward": 0.53
+        }
+      ]
+    },
+    "hold": {
+      "label": "按住蓄力",
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/slash-00.png",
+          "label": "开始按住",
+          "rootForward": 0,
+          "tip": [
+            194,
+            267
+          ],
+          "guard": [
+            372,
+            340
+          ]
+        },
+        {
+          "t": 7,
+          "file": "Frames/hold-07.png",
+          "label": "落髋敛剑",
+          "rootForward": -0.03,
+          "tip": [
+            229,
+            282
+          ],
+          "guard": [
+            406,
+            373
+          ]
+        },
+        {
+          "t": 12,
+          "file": "Frames/hold-12.png",
+          "label": "蓄力站姿",
+          "rootForward": -0.07,
+          "tip": [
+            318,
+            266
+          ],
+          "guard": [
+            497,
+            364
+          ]
+        }
+      ]
+    },
+    "release": {
+      "label": "松手释放",
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/hold-12.png",
+          "label": "松手出剑",
+          "rootForward": -0.07,
+          "tip": [
+            318,
+            266
+          ],
+          "guard": [
+            497,
+            364
+          ]
+        },
+        {
+          "t": 3,
+          "file": "Frames/release-03.png",
+          "label": "引剑提肩",
+          "rootForward": -0.04,
+          "tip": [
+            438,
+            92
+          ],
+          "guard": [
+            437,
+            271
+          ]
+        },
+        {
+          "t": 7,
+          "file": "Frames/release-07.png",
+          "label": "挥出剑气",
+          "rootForward": 0.18,
+          "tip": [
+            88,
+            322
+          ],
+          "guard": [
+            286,
+            321
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/release-10.png",
+          "label": "剑气离刃",
+          "rootForward": 0.23
+        },
+        {
+          "t": 16,
+          "file": "Frames/release-16.png",
+          "label": "收剑回稳",
+          "rootForward": 0.19
+        },
+        {
+          "t": 20,
+          "file": "Frames/release-20.png",
+          "label": "收剑归位",
+          "rootForward": 0.205,
+          "tip": [
+            194,
+            307
+          ],
+          "guard": [
+            341,
+            341
+          ]
+        },
+        {
+          "t": 24,
+          "file": "Frames/release-24.png",
+          "label": "收势站定",
+          "rootForward": 0.22
+        }
+      ]
+    }
+  },
+  "charge": {
+    "tiers": [
+      {
+        "threshold": 30,
+        "reach": 2.1,
+        "beamHeight": 0.37,
+        "travel": 20,
+        "label": "一档"
+      },
+      {
+        "threshold": 60,
+        "reach": 3.15,
+        "beamHeight": 0.56,
+        "travel": 24,
+        "label": "二档"
+      },
+      {
+        "threshold": 90,
+        "reach": 4.7,
+        "beamHeight": 0.86,
+        "travel": 28,
+        "label": "三档"
+      }
+    ],
+    "releaseDuration": 24,
+    "emit": 7,
+    "projectile": {
+      "file": "Effects/sword-qi.png",
+      "pixelSize": [
+        768,
+        211
+      ],
+      "noseNormalized": [
+        0.014,
+        0.56
+      ]
+    },
+    "originFrame": "Frames/release-07.png"
+  },
+  "previewNotes": [
+    "位置向前为正，面向画面左侧。rootForward 为骨架审阅的地面轨迹，游戏位移由战斗逻辑驱动。",
+    "阶段边界与蓄力档位来自已验收骨架。剑气规模、速度和长度为美术审阅数值。",
+    "跨段共享衔接图，仅展示获得认可的原骨架。重劈前额外位移的机制提案见 record.md。"
+  ]
+}
+</script>
+<script src="Preview/supplements.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const design = JSON.parse($("sprite-data").textContent);
+const canvas = $("stage"), ctx = canvas.getContext("2d");
+const originalCtx = $("original").getContext("2d");
+const [width, height] = [canvas.width, canvas.height];
+const [pivotX, pivotY] = design.pivotTopLeftPx;
+const unit = 75, scale = unit / design.pixelsPerUnit, ground = 435;
+const backdrop = "../../../../Assets/Sprites/SpriteImportLab/BambooMoon.png";
+const controls = { seek:$("seek"), play:$("play"), effects:$("effects"), plain:$("plain"), speed:$("speed") };
+const images = new Map();
+const files = new Set(Object.values(design.clips).flatMap(clip => clip.frames.map(frame => frame.file)));
+files.add(design.charge.projectile.file);
+supplementData.atlases.forEach(file => files.add(file));
+let mode = "combo", tierIndex = 2, tick = 0, lastTime = null;
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let clips = [], total = 0, ready = false;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const tier = () => design.charge.tiers[tierIndex];
+
+function setup() {
+  tick = 0;
+  lastTime = null;
+  total = 0;
+  if (mode === "charge") {
+    const start = tier().threshold;
+    clips = [
+      { ...design.clips.hold, id:"hold", start:0, end:start },
+      { ...design.clips.release, id:"release", start, end:start + Math.max(design.charge.releaseDuration, design.charge.emit + tier().travel) }
+    ];
+    total = clips[1].end;
+  } else {
+    const order = mode === "combo" ? design.normalOrder : [mode];
+    clips = order.map(name => {
+      const clip = design.clips[name], start = total;
+      total += clip.phases.reduce((a, b) => a + b);
+      return { ...clip, id:name, start, end:total };
+    });
+  }
+  $("tiers").hidden = mode !== "charge";
+  $("note").textContent = mode === "charge"
+    ? "两版同步播放。可切换蓄力档位，逐帧检查聚光与剑气离刃。"
+    : "两版共用 60 Hz 时间轴和剑光时点。用 ¼× 或逐帧对比起手、出剑与收势。";
+  controls.seek.max = total;
+  $("markers").replaceChildren(...clips.flatMap((clip, index) =>
+    clip.frames.filter(frame => index === clips.length - 1 || frame.t < clip.end - clip.start).map(frame => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = frame.label;
+      button.addEventListener("click", () => seek(clip.start + frame.t));
+      return button;
+    })));
+  draw();
+}
+
+function position(frame, point) {
+  const center = mode === "charge" ? 645 : 534;
+  return [center - frame.rootForward * unit + (point[0] - pivotX) * scale,
+    ground + (point[1] - pivotY) * scale];
+}
+
+function sampleFrame(clip, local, key) {
+  const sampleTick = Math.floor(local);
+  const slot = supplementData.frames[clip.id]?.[sampleTick];
+  if (slot === undefined) return key;
+  const next = clip.frames.find(item => item.t > sampleTick);
+  const fraction = (sampleTick - key.t) / (next.t - key.t);
+  const interpolate = (from, to) => from + (to - from) * fraction;
+  const point = (from, to) => from && to ? from.map((value, axis) => interpolate(value, to[axis])) : from;
+  const [tileWidth, tileHeight] = supplementData.tile;
+  const tile = slot % supplementData.pageSize;
+  return {
+    ...key,
+    file: supplementData.atlases[Math.floor(slot / supplementData.pageSize)],
+    source: [(tile % supplementData.columns) * tileWidth,
+      Math.floor(tile / supplementData.columns) * tileHeight, tileWidth, tileHeight],
+    rootForward: interpolate(key.rootForward, next.rootForward),
+    tip: point(key.tip, next.tip),
+    guard: point(key.guard, next.guard)
+  };
+}
+
+function paintBackground(ctx) {
+  ctx.fillStyle = controls.plain.checked ? "#202e32" : "#172525";
+  ctx.fillRect(0, 0, width, height);
+  const image = images.get(backdrop);
+  if (controls.plain.checked || !image) {
+    ctx.fillStyle = "#67817a";
+    ctx.fillRect(0, ground, width, 1);
+    return;
+  }
+  const factor = Math.max(width / image.width, height / image.height);
+  const w = image.width * factor, h = image.height * factor;
+  ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+}
+
+function drawShadow(ctx, frame) {
+  const [x] = position(frame,[pivotX,pivotY]);
+  ctx.save();
+  ctx.fillStyle = "#10191855";
+  ctx.beginPath();
+  ctx.ellipse(x - 2, ground + 1, 34, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+const sweeps = {
+  slash:   { peak:7, span:1.22, direction:1,  thickness:9,  depth:0.35 },
+  reverse: { peak:7, span:1.19, direction:-1, thickness:9,  depth:0.49 },
+  chop:    { peak:10,span:1.71, direction:1,  thickness:13, depth:0.88 }
+};
+
+function drawSweep(ctx, clip, local) {
+  const sweep = sweeps[clip.id];
+  const [startup, active] = clip.phases;
+  const tailEnd = startup + active + 5;
+  if (local < startup || local >= tailEnd) return;
+
+  const contact = clip.frames.find(frame => frame.t === sweep.peak);
+  const [tipX, tipY] = position(contact, contact.tip);
+  const [guardX, guardY] = position(contact, contact.guard);
+  const radius = Math.hypot(tipX - guardX, tipY - guardY);
+  const heading = Math.atan2(tipY - guardY, tipX - guardX);
+  const progress = clamp((local - startup) / (sweep.peak - startup), 0, 1);
+  const fade = clamp((tailEnd - local) / (tailEnd - sweep.peak), 0, 1);
+  const front = -sweep.span * (1 - progress);
+  const back = front - (0.24 + progress * 0.76) * sweep.span * fade;
+  const pointAt = (angle, length) => {
+    const along = Math.cos(angle) * length, across = Math.sin(angle) * length * sweep.depth;
+    return [guardX + along * Math.cos(heading) - across * Math.sin(heading),
+      guardY + along * Math.sin(heading) + across * Math.cos(heading)];
+  };
+  const edges = Array.from({length:15}, (_, index) => {
+    const u = index / 14, angle = (back + (front - back) * u) * sweep.direction;
+    const taper = Math.sin(Math.PI * u) ** 0.72;
+    return [pointAt(angle, radius + 3), pointAt(angle, radius + 3 - sweep.thickness * taper * fade)];
+  });
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = fade * (0.62 + 0.32 * progress);
+  ctx.fillStyle = "#62cef6";
+  ctx.strokeStyle = "#d0fbff";
+  ctx.shadowColor = "#398cf4";
+  ctx.shadowBlur = 7;
+  ctx.beginPath();
+  ctx.moveTo(...edges[0][0]);
+  for (const [outer] of edges.slice(1)) ctx.lineTo(...outer);
+  for (const [,inner] of edges.slice().reverse()) ctx.lineTo(...inner);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 2;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(...edges[0][0]);
+  for (const [outer] of edges.slice(1)) ctx.lineTo(...outer);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCharge(ctx, frame, time) {
+  if (!frame.tip || !frame.guard) return;
+  const [x, y] = position(frame, frame.tip);
+  const [gx, gy] = position(frame, frame.guard);
+  const level = design.charge.tiers.filter(item => item.threshold <= time).length;
+  const brightness = (0.62 + 0.08 * level) * (0.88 + Math.sin(time * 0.34) * 0.12);
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.lineCap = "round";
+  ctx.lineWidth = 2.8 + level * 1.4;
+  ctx.strokeStyle = "rgba(124,228,255," + brightness + ")";
+  ctx.shadowColor = "#50ccff";
+  ctx.shadowBlur = 7 + 4 * level;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(x, y); ctx.stroke();
+  for (let i = 0; i < 7 + 3 * level; i++) {
+    const cycle = (i * .178 + time * .031) % 1;
+    const along = 0.12 + 0.75 * ((i * .324) % 1);
+    const angle = time * .065 + i * 2.4;
+    const radius = (1 - cycle) * (17 + 4 * level);
+    ctx.fillStyle = "rgba(167,227,255," + (.22 + .54 * cycle) + ")";
+    ctx.beginPath();
+    ctx.arc(gx + (x-gx)*along + Math.cos(angle)*radius,
+      gy + (y-gy)*along + Math.sin(angle)*radius, 1.2 + cycle, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const crossed = design.charge.tiers.find(item => time >= item.threshold && time < item.threshold + 7);
+  if (crossed) {
+    const growth = (time - crossed.threshold) / 7;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "rgba(163,238,255," + (0.8 * (1 - growth)) + ")";
+    ctx.beginPath(); ctx.arc(x, y, 5 + 21 * growth, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawProjectile(ctx, elapsed) {
+  const source = design.clips.release.frames.find(frame => frame.t === design.charge.emit);
+  const projectile = design.charge.projectile;
+  const image = images.get(projectile.file);
+  if (elapsed < 0 || elapsed >= tier().travel || !image) return;
+  const [x, y] = position(source, source.tip);
+  const fraction = elapsed / tier().travel;
+  const distance = Math.max(25, x - (645 - tier().reach * unit));
+  const noseX = x - distance * fraction;
+  const wobble = Math.sin(fraction * Math.PI);
+  const h = tier().beamHeight * unit * (0.73 + 0.22 * wobble);
+  const trailExtension = 0.43 + 0.48 * clamp(fraction * 1.8, 0, 1);
+  const w = h * image.width / image.height * trailExtension;
+  ctx.save();
+  ctx.globalAlpha = clamp((1 - fraction) * 3, 0, 1);
+  ctx.drawImage(image, noseX - w * projectile.noseNormalized[0],
+    y - h * projectile.noseNormalized[1], w, h);
+  ctx.restore();
+}
+
+function phaseText(clip, local) {
+  if (mode === "charge" && clip === clips[0]) {
+    const reached = design.charge.tiers.filter(item => item.threshold <= local).at(-1);
+    return reached ? "已达" + reached.label : "蓄力中";
+  }
+  if (mode === "charge") return local < design.charge.emit ? "松手挥剑" : "剑气离刃";
+  return local < clip.phases[0] ? "起手" : local < clip.phases[0] + clip.phases[1] ? "活跃" : "后摇";
+}
+
+function drawStage(ctx, clip, frame, time, local) {
+  const [left, top] = position(frame, [0,0]);
+  const image = images.get(frame.file);
+  const destination = [left, top, design.canvasPx[0] * scale, design.canvasPx[1] * scale];
+  paintBackground(ctx);
+  drawShadow(ctx, frame);
+  const showCharge = mode === "charge" && controls.effects.checked;
+  const releasing = showCharge && clip === clips[1] && local >= design.charge.emit;
+  if (releasing) drawProjectile(ctx, local - design.charge.emit);
+  ctx.drawImage(image, ...(frame.source ?? []), ...destination);
+  if (showCharge && !releasing) drawCharge(ctx, frame, time);
+  if (mode !== "charge" && controls.effects.checked) drawSweep(ctx, clip, local);
+}
+
+function draw() {
+  if (!ready) return;
+  const time = Math.min(tick, total);
+  const clip = clips.find(item => time < item.end) ?? clips.at(-1);
+  const local = time - clip.start;
+  const key = clip.frames.findLast(item => item.t <= local) ?? clip.frames[0];
+  const frame = sampleFrame(clip, local, key);
+  drawStage(originalCtx, clip, key, time, local);
+  drawStage(ctx, clip, frame, time, local);
+  $("pose").textContent = clip.label + " · " + key.label + (frame.source ? " → 补间" : "");
+  $("clock").textContent = Math.floor(time) + " / " + total + " 帧 · " +
+    (time / design.tickRate).toFixed(2) + " 秒 · " + phaseText(clip,local);
+  controls.seek.value = Math.floor(time);
+  controls.seek.setAttribute("aria-valuetext", $("clock").textContent);
+}
+
+function setPlaying(value) {
+  playing = value;
+  lastTime = null;
+  controls.play.textContent = playing ? "暂停" : "播放";
+}
+
+function seek(time) {
+  tick = clamp(time, 0, total);
+  setPlaying(false);
+  draw();
+}
+
+function animate(now) {
+  if (ready && playing) {
+    if (lastTime !== null) {
+      tick += Math.min(60, now - lastTime) * design.tickRate / 1000 * Number(controls.speed.value);
+      if (tick > total + 20) tick = 0;
+    }
+    lastTime = now;
+    draw();
+  }
+  requestAnimationFrame(animate);
+}
+
+for (const button of document.querySelectorAll("[data-mode], [data-tier]")) {
+  button.addEventListener("click", () => {
+    const key = "mode" in button.dataset ? "mode" : "tier";
+    if (key === "mode") mode = button.dataset.mode;
+    else tierIndex = Number(button.dataset.tier);
+    document.querySelectorAll("[data-" + key + "]").forEach(item =>
+      item.setAttribute("aria-pressed", String(item === button)));
+    setup();
+  });
+}
+controls.seek.addEventListener("input", () => seek(Number(controls.seek.value)));
+controls.play.addEventListener("click", () => {
+  if (!playing && tick >= total) tick = 0;
+  setPlaying(!playing);
+  draw();
+});
+$("back").addEventListener("click", () => seek(Math.ceil(tick) - 1));
+$("next").addEventListener("click", () => seek(Math.floor(tick) + 1));
+controls.effects.addEventListener("change", draw);
+controls.plain.addEventListener("change", draw);
+
+function load(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => { images.set(file, image); resolve(); };
+    image.onerror = () => reject(new Error(file));
+    image.src = file;
+  });
+}
+
+setPlaying(playing);
+Promise.all([...Array.from(files, load), load(backdrop).catch(() => {})]).then(() => {
+  ready = true;
+  setup();
+  requestAnimationFrame(animate);
+}).catch(error => {
+  $("pose").textContent = "载入素材失败：" + error.message;
+});
+</script>
+</body>
+</html>

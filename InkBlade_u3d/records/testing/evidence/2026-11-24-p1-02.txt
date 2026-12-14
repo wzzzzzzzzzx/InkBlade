@@ -1,0 +1,50 @@
+P1-02 跳跃验证
+2026-11-24 · InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) · Input System 1.14.2 · macOS 14.6 arm64 · Apple M1 Metal
+
+独立规则检查
+用 Unity 自带 mcs 编译 InkBlade.Combat，运行 Mono 临时校验程序。
+P1-02 PASS idle starts on the ground
+P1-02 PASS a grounded jump can start
+P1-02 PASS reaches exactly 2 units on frame 20
+P1-02 PASS lands on descending frame 16
+P1-02 PASS landing is reported once and a new jump can follow
+P1-02 PASS jump and landing leave ground point unchanged at Y -2.9
+P1-02 PASS jump and landing leave ground point unchanged at Y -1.7
+
+Unity Play Mode
+用主工程临时副本，由 Entry 进入 Practice，模拟按键并按固定时间步读取角色地面坐标与 Body 显示高度。
+空中重按测试在第 8 帧再发起一次 Space 按下，随后保持按键到落地后一段时间。
+遮挡验证等待 Sorting Group 刷新后对照基准像素。取景图来自同一正交相机的 960×540 Metal 帧。
+P1-02 PASS Entry loaded Practice.
+P1-02 PASS The fixed step is 60 Hz.
+P1-02 PASS Metal is active.
+P1-02 PASS Idle pose and shadow start grounded.
+P1-02 PASS Running cycles both poses and retains the saved 4 units/s movement speed.
+P1-02 PASS Moved to the expected depth boundary Y=-1.7.
+P1-02 PASS Holding Space triggers the airborne pose.
+P1-02 PASS Y=-1.70: frame 20 apex at 2.00, frame 36 touchdown at the same ground point.
+P1-02 PASS Touchdown shows the compressed landing pose.
+P1-02 PASS Landing recovers to idle without another jump while Space stays held.
+P1-02 PASS Moved to the expected depth boundary Y=-2.9.
+P1-02 PASS A short Space tap before the next fixed tick also triggers.
+P1-02 PASS Y=-2.90: frame 20 apex at 2.00, frame 36 touchdown at the same ground point.
+P1-02 PASS Touchdown shows the compressed landing pose.
+P1-02 PASS Landing recovers to idle without another jump while Space stays held.
+P1-02 PASS W+Space moves ground depth and adds independent graphical height.
+P1-02 sorting check side 1, actual vs expected 0, actual vs wrong 1872.
+P1-02 PASS Airborne rendering uses ground-based occlusion at Y=-1.90
+P1-02 sorting check side -1, actual vs expected 0, actual vs wrong 2852.
+P1-02 PASS Airborne rendering uses ground-based occlusion at Y=-2.30
+P1-02 result (0).
+
+截图文件
+2026-11-24-p1-02-idle.png
+2026-11-24-p1-02-run.png
+2026-11-24-p1-02-jump.png
+2026-11-24-p1-02-land.png
+
+已核对主工程和验证副本的 P1-02 内容一致，Practice 的 Move Speed 为 4。
+P1-02 验证范围是纯 C# 和 Mac Unity Editor Play Mode。
+
+清理复核
+本次 Unity 验证进程已退出。完成证据归档后删除了本次临时目录，并复核 Unity Hub 数据中没有对应路径记录。

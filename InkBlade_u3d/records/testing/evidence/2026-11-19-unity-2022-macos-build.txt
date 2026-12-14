@@ -1,0 +1,14 @@
+Unity Editor 构建日志
+Build completed with a result of 'Succeeded' in 38 seconds (38398 ms)
+
+macOS 应用产物与架构
+桌面/InkBlade.app/Contents/MacOS/InkBlade_2022_test: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+桌面/InkBlade.app/Contents/MacOS/InkBlade_2022_test (for architecture x86_64):	Mach-O 64-bit executable x86_64
+桌面/InkBlade.app/Contents/MacOS/InkBlade_2022_test (for architecture arm64):	Mach-O 64-bit executable arm64
+
+独立应用日志
+Input System module state changed to: Initialized.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+Initializing Metal device caps: Apple M1
+
+用户确认独立应用能进入练习场，WASD 触发亮度反馈，方块位置不变。

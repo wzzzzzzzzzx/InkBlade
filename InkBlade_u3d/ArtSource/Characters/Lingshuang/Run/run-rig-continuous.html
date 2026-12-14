@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>凌霜 · 收臂伸腿连续骨架</title>
+  <link rel="stylesheet" href="rig-preview.css">
+</head>
+<body>
+<section id="run-cycle-rig-v2">
+  <style>
+    #run-cycle-rig-v2 { display: grid; gap: calc(var(--font-size-base) * .65); }
+    #run-cycle-rig-v2 .rig-view { display: block; width: 100%; height: 278px; }
+    #run-cycle-rig-v2 svg { color: var(--foreground); }
+    #run-cycle-rig-v2 .rig-near { color: var(--viz-series-2, var(--blue)); }
+    #run-cycle-rig-v2 .rig-far { color: var(--viz-series-3, var(--orange)); }
+    #run-cycle-rig-v2 .rig-muted { color: var(--muted-foreground); }
+    #run-cycle-rig-v2 .rig-terrain { color: var(--border); }
+    #run-cycle-rig-v2 .rig-bone { fill: none; stroke: currentColor; stroke-width: 3.5px; stroke-linejoin: round; stroke-linecap: round; }
+    #run-cycle-rig-v2 .rig-far .rig-bone { stroke-width: 2.5px; }
+    #run-cycle-rig-v2 .rig-joint { fill: var(--background); stroke: currentColor; stroke-width: 1.5px; }
+    #run-cycle-rig-v2 .rig-plant { fill: none; stroke: currentColor; stroke-width: 2px; }
+    #run-cycle-rig-v2 .rig-phase { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(var(--font-size-base) * .5); }
+    #run-cycle-rig-v2 .rig-time { width: 100%; }
+    #run-cycle-rig-v2 .rig-key { flex-wrap: wrap; }
+    #run-cycle-rig-v2 .rig-controls { align-items: center; }
+  </style>
+  <h2>凌霜侧身跑步骨架 · 收臂伸腿版</h2>
+  <div class="viz-row text-small">
+    <span class="rig-near">● 近侧</span>
+    <span class="rig-far">◇ 远侧</span>
+    <span class="text-muted">圆环：当前支撑脚</span>
+  </div>
+  <svg class="rig-view" role="img" aria-labelledby="run-cycle-rig-v2-description">
+    <title id="run-cycle-rig-v2-description">面向左方的跑步骨架，地面标记用于观察触地脚是否滑动</title>
+    <g data-rig="ground" class="rig-terrain"></g>
+    <g data-rig="far" class="rig-far">
+      <path data-rig="far-arm" class="rig-bone"></path>
+      <path data-rig="far-leg" class="rig-bone"></path>
+      <path data-rig="far-knee" class="rig-joint"></path>
+      <circle data-rig="far-plant" class="rig-plant" r="6"></circle>
+    </g>
+    <g class="rig-muted">
+      <path data-rig="torso" class="rig-bone"></path>
+      <path data-rig="gaze" class="rig-bone"></path>
+      <circle data-rig="head" class="rig-joint"></circle>
+      <circle data-rig="hip" class="rig-joint" r="4"></circle>
+      <circle data-rig="shoulder" class="rig-joint" r="3"></circle>
+    </g>
+    <g data-rig="near" class="rig-near">
+      <path data-rig="near-arm" class="rig-bone"></path>
+      <path data-rig="near-leg" class="rig-bone"></path>
+      <circle data-rig="near-knee" class="rig-joint" r="4"></circle>
+      <circle data-rig="near-plant" class="rig-plant" r="6"></circle>
+    </g>
+  </svg>
+  <div class="rig-phase text-small">
+    <output data-rig="status">近脚触地</output>
+    <span class="text-muted">← 前进 · 地面参照向右滚动</span>
+  </div>
+  <label class="form-label rig-time">
+    <span class="sr-only">循环相位，拖动即暂停</span>
+    <input class="form-range rig-time" data-rig="timeline" type="range" min="0" max="1000" value="0">
+  </label>
+  <div class="viz-row rig-key" aria-label="五个关键位置">
+    <button class="btn" type="button" data-phase="0">1 近脚触地</button>
+    <button class="btn" type="button" data-phase="0.421">2 近脚后蹬</button>
+    <button class="btn" type="button" data-phase="0.5">3 远脚触地</button>
+    <button class="btn" type="button" data-phase="0.921">4 远脚后蹬</button>
+    <button class="btn" type="button" data-phase="1">5 回到首姿</button>
+  </div>
+  <div class="viz-row rig-controls">
+    <button class="btn btn-primary" data-rig="play" type="button">播放</button>
+    <button class="btn" data-rig="slow" aria-pressed="false" type="button">¼ 速</button>
+  </div>
+</section>
+<script type="application/json" id="run-cycle-rig-v2-data">
+{
+  "periodSeconds": 0.72,
+  "groundSpeed": 4,
+  "leg": [0.6, 0.6],
+  "arm": [0.3, 0.28],
+  "armSwingRadians": 0.39,
+  "armBiasRadians": -0.12,
+  "elbowBendRadians": 1.20,
+  "torsoLength": 0.59,
+  "contactOffset": 0.66,
+  "stanceEnd": 0.425,
+  "heelRaiseStart": 0.17,
+  "releaseAngle": -1,
+  "hipHeight": [[0, 1.178], [0.105, 1.098], [0.19, 1.115], [0.292, 1.165], [0.421, 1.238], [0.444, 1.235], [0.5, 1.178]],
+  "swingHeight": [[0, 0], [0.18, 0.26], [0.36, 0.45], [0.55, 0.41], [0.77, 0.31], [0.89, 0.16], [1, 0]],
+  "swingAngle": [[0, -1], [0.2, -1.15], [0.52, -0.58], [0.85, 0.05], [1, 0]],
+  "keyPhases": [0, 0.421, 0.5, 0.921, 1]
+}
+</script>
+<script>
+(() => {
+  const wrap = value => value - Math.floor(value);
+  const smooth = value => value * value * (3 - 2 * value);
+  const point = (forward, up) => ({forward, up});
+
+  function curve(keys, time) {
+    if (time <= keys[0][0]) return keys[0][1];
+    if (time >= keys.at(-1)[0]) return keys.at(-1)[1];
+    const index = keys.findIndex(key => key[0] > time) - 1;
+    const [start, from] = keys[index], [end, to] = keys[index + 1];
+    const width = end - start, fraction = (time - start) / width;
+    const tangent = position => {
+      if (position === 0 || position === keys.length - 1) return 0;
+      const before = keys[position][0] - keys[position - 1][0];
+      const after = keys[position + 1][0] - keys[position][0];
+      const first = (keys[position][1] - keys[position - 1][1]) / before;
+      const second = (keys[position + 1][1] - keys[position][1]) / after;
+      if (first * second <= 0) return 0;
+      return (3 * (before + after)) / ((2 * after + before) / first + (after + 2 * before) / second);
+    };
+    const squared = fraction * fraction, cubed = squared * fraction;
+    return (2 * cubed - 3 * squared + 1) * from + (cubed - 2 * squared + fraction) * width * tangent(index)
+      + (-2 * cubed + 3 * squared) * to + (cubed - squared) * width * tangent(index + 1);
+  }
+
+  function sampleRun(rig, turn) {
+    const phase = wrap(turn), distance = rig.groundSpeed * rig.periodSeconds;
+    const step = phase - Math.floor(phase * 2) * 0.5;
+    const tilt = 0.19 + 0.018 * Math.cos(4 * Math.PI * (step - 0.09));
+    const hip = point(0, curve(rig.hipHeight, step));
+    const shoulder = point(rig.torsoLength * Math.sin(tilt), hip.up + rig.torsoLength * Math.cos(tilt));
+    const head = point(shoulder.forward + 0.052, shoulder.up + 0.204);
+
+    const side = offset => {
+      const time = wrap(phase - offset), planted = time < rig.stanceEnd;
+      const recover = planted ? 0 : (time - rig.stanceEnd) / (1 - rig.stanceEnd);
+      const toe = point(rig.contactOffset + distance * (smooth(recover) - time), curve(rig.swingHeight, recover));
+      const heelStart = Math.max(0, (time - rig.heelRaiseStart) / (rig.stanceEnd - rig.heelRaiseStart));
+      const angle = planted ? rig.releaseAngle * smooth(heelStart) : curve(rig.swingAngle, recover);
+      const footPoint = (forward, up) => point(toe.forward + forward * Math.cos(angle) - up * Math.sin(angle),
+        toe.up + forward * Math.sin(angle) + up * Math.cos(angle));
+      const ankle = footPoint(-0.155, 0.105);
+      const heel = footPoint(-0.235, 0);
+      const alongForward = ankle.forward - hip.forward, alongUp = ankle.up - hip.up;
+      const reach = Math.hypot(alongForward, alongUp);
+      const [thigh, shin] = rig.leg;
+      const along = (thigh * thigh - shin * shin + reach * reach) / (2 * reach);
+      const bend = Math.sqrt(Math.max(0, thigh * thigh - along * along));
+      const knee = point(hip.forward + (alongForward * along - alongUp * bend) / reach,
+        hip.up + (alongUp * along + alongForward * bend) / reach);
+      const swing = rig.armBiasRadians - rig.armSwingRadians * Math.cos(2 * Math.PI * (time - 0.04));
+      const elbow = point(shoulder.forward + rig.arm[0] * Math.sin(swing), shoulder.up - rig.arm[0] * Math.cos(swing));
+      const forearm = swing + rig.elbowBendRadians;
+      const wrist = point(elbow.forward + rig.arm[1] * Math.sin(forearm), elbow.up - rig.arm[1] * Math.cos(forearm));
+      return {time, planted, knee, ankle, heel, toe, elbow, wrist};
+    };
+
+    return { hip, shoulder, head, near: side(0), far: side(0.5), distance, travel: phase * distance };
+  }
+
+  const root = document.getElementById("run-cycle-rig-v2");
+  const rig = JSON.parse(document.getElementById("run-cycle-rig-v2-data").textContent);
+  const find = key => root.querySelector('[data-rig="' + key + '"]');
+  const svg = root.querySelector("svg"), timeline = find("timeline"), play = find("play"), slow = find("slow");
+  const keyButtons = Array.from(root.querySelectorAll("[data-phase]"));
+  const parts = ["ground", "torso", "gaze", "head", "hip", "shoulder", "status",
+    "near-arm", "near-leg", "near-knee", "near-plant", "far-arm", "far-leg", "far-knee", "far-plant"];
+  const nodes = Object.fromEntries(parts.map(key => [key, find(key)]));
+  let turn = 0, rate = 1, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = null, request = 0;
+
+  function draw() {
+    const width = svg.clientWidth || 320, height = svg.clientHeight || 278;
+    const ground = height - 32, center = width * 0.51, scale = Math.min((height - 53) / 2.22, width / 3.25);
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    const sample = sampleRun(rig, turn);
+    const screen = joint => [center - joint.forward * scale, ground - joint.up * scale];
+    const line = (...joints) => joints.map((joint, index) => (index ? "L" : "M") + screen(joint).join(" ")).join(" ");
+    const dot = (element, joint) => {
+      const [left, top] = screen(joint);
+      element.setAttribute("cx", left);
+      element.setAttribute("cy", top);
+    };
+    const spacing = sample.distance / 8;
+    const marks = Math.ceil(width / (scale * spacing * 2)) + 1;
+    let groundMarkup = '<path d="M0 ' + ground + ' H' + width + '" fill="none" stroke="currentColor"/>';
+    for (let index = -marks; index <= marks + 8; index++) {
+      const left = center - (rig.contactOffset + index * spacing - sample.travel) * scale;
+      if (left < 0 || left > width) continue;
+      groundMarkup += '<path d="M' + left + ' ' + (ground + 3) + 'v' + (index % 4 === 0 ? 10 : 5)
+        + '" fill="none" stroke="currentColor"/>';
+    }
+    nodes.ground.innerHTML = groundMarkup;
+    for (const name of ["far", "near"]) {
+      const side = sample[name];
+      nodes[name + "-arm"].setAttribute("d", line(sample.shoulder, side.elbow, side.wrist));
+      nodes[name + "-leg"].setAttribute("d", line(sample.hip, side.knee, side.ankle, side.heel, side.toe));
+      if (name === "far") {
+        const [left, top] = screen(side.knee);
+        nodes["far-knee"].setAttribute("d", "M" + left + " " + (top - 4) + "l4 4 -4 4 -4 -4Z");
+      } else {
+        dot(nodes["near-knee"], side.knee);
+      }
+      const ring = nodes[name + "-plant"];
+      dot(ring, side.toe);
+      ring.setAttribute("visibility", side.planted ? "visible" : "hidden");
+    }
+    nodes.torso.setAttribute("d", line(sample.hip, sample.shoulder, sample.head));
+    nodes.gaze.setAttribute("d", line(point(sample.head.forward + 0.03, sample.head.up + 0.012),
+      point(sample.head.forward + 0.15, sample.head.up + 0.012)));
+    dot(nodes.head, sample.head);
+    nodes.head.setAttribute("r", scale * 0.11);
+    dot(nodes.hip, sample.hip);
+    dot(nodes.shoulder, sample.shoulder);
+    const support = sample.near.planted ? sample.near : sample.far.planted ? sample.far : null;
+    const sideLabel = sample.near.planted ? "近脚" : "远脚";
+    const stage = !support ? "短腾空" : sideLabel + (support.time < 0.045 ? "触地" :
+      support.time < rig.heelRaiseStart ? "承重" : "后蹬");
+    const status = turn === 1 ? "闭环 · 与首姿重合" : stage;
+    if (nodes.status.textContent !== status) nodes.status.textContent = status;
+    timeline.value = Math.round(turn * 1000);
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    if (last !== null) turn = wrap(turn + Math.min(now - last, 50) * rate / (rig.periodSeconds * 1000));
+    last = now;
+    draw();
+    request = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    last = null;
+    cancelAnimationFrame(request);
+    play.textContent = playing ? "暂停" : "播放";
+    if (playing) request = requestAnimationFrame(tick);
+  }
+
+  play.addEventListener("click", () => setPlaying(!playing));
+  slow.addEventListener("click", () => {
+    rate = rate === 1 ? 0.25 : 1;
+    slow.setAttribute("aria-pressed", String(rate === 0.25));
+  });
+  timeline.addEventListener("input", () => {
+    setPlaying(false);
+    turn = Number(timeline.value) / 1000;
+    draw();
+  });
+  keyButtons.forEach(button => button.addEventListener("click", () => {
+    setPlaying(false);
+    turn = Number(button.dataset.phase);
+    draw();
+  }));
+  const resize = new ResizeObserver(draw);
+  resize.observe(svg);
+  draw();
+  setPlaying(playing);
+})();
+</script>
+</body>
+</html>

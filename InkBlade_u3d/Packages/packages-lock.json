@@ -1,0 +1,53 @@
+{
+  "dependencies": {
+    "com.unity.2d.sprite": {
+      "dependencies": {},
+      "depth": 0,
+      "source": "builtin",
+      "version": "1.0.0"
+    },
+    "com.unity.inputsystem": {
+      "dependencies": {
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "depth": 0,
+      "source": "registry",
+      "url": "https://packages.unity.cn",
+      "version": "1.14.2"
+    },
+    "com.unity.modules.audio": {
+      "dependencies": {},
+      "depth": 0,
+      "source": "builtin",
+      "version": "1.0.0"
+    },
+    "com.unity.modules.imgui": {
+      "dependencies": {},
+      "depth": 2,
+      "source": "builtin",
+      "version": "1.0.0"
+    },
+    "com.unity.modules.jsonserialize": {
+      "dependencies": {},
+      "depth": 2,
+      "source": "builtin",
+      "version": "1.0.0"
+    },
+    "com.unity.modules.ui": {
+      "dependencies": {},
+      "depth": 2,
+      "source": "builtin",
+      "version": "1.0.0"
+    },
+    "com.unity.modules.uielements": {
+      "dependencies": {
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.ui": "1.0.0"
+      },
+      "depth": 1,
+      "source": "builtin",
+      "version": "1.0.0"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 60bebbe741374724a3b04a8af38dd7d3
+  companyName: InkBlade
+  productName: InkBlade
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Standalone: com.inkblade.game
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 0
+  resizableWindow: 1
+  fullscreenMode: 3
+  scriptingBackend:
+    Standalone: 0
+  activeInputHandler: 1

@@ -1,0 +1,28 @@
+墨刃 D-02 验证记录｜2026-11-26
+
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal
+对隔离工程 Project 执行 D02Author.Run、Unity Mono 独立规则测试和 D02Verify.Run Play Mode。
+测试脚本仅位于隔离副本。主工程长剑首段倍率为 1.0。
+
+纯 C#
+PASS: 5 startup / 3 active / 10 recovery, first/last active ticks, 18-frame repeat, no buffered press, one hit per swing, range/behind/depth misses, left-facing mirror, health floor, 115 default / 138 tuned.
+
+Unity Play Mode
+Entry -> Practice, player (-3.80, -2.05, 0.00), target (0.90, -2.10, 0.00), HUD bound, initial HP 1000
+distant short LMB tap -> MISS at frame 8, HP 1000
+D moved player -3.80 -> 0.00 at Y=-2.05; expected 4 units/s
+close LMB -> HIT frame 6, -115, HP 885, pose and red flash; held through recovery without repeating
+facing away -> MISS at frame 8, HP 885
+off-depth -> MISS at frame 8, HP 885
+returned to target depth -> HIT frame 6, -115, HP 770
+Space jump/landing and Shift dodge/state still work after recovery
+Inspector property 1.0 -> 1.2 and scene reload: target HP resets to 1000, first hit -138 -> HP 862
+Play Mode screen 1088x612, actual Game view GUI repaint: True
+Play Mode 完成，退出码 0。1088×612 Game 视图记录命中与打空。
+命中画面显示靶子闪红、HIT -115 和 885/1000。打空画面显示 MISS 和 1000/1000。
+测试记录包含待执行的主工程亲手倍率对照。
+
+归档与清理
+四项现有场景与代码文件及十项新增资产文件已归档到主工程。
+Unity 验证进程退出后核对本次完整路径。Unity Hub 配置无对应条目，隔离目录已删除，复查通过。

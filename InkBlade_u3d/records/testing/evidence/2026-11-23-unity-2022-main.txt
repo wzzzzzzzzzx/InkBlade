@@ -1,0 +1,26 @@
+主工程 P0-01 迁移验证
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+使用主工程 Assets、Packages 与 ProjectSettings 的干净副本。
+
+编辑器自动 Play Mode 复测
+P0 migration smoke: Entry loaded Practice and the marker sprite resolved.
+P0 migration smoke: W changed and restored the marker color.
+P0 migration smoke: A changed and restored the marker color.
+P0 migration smoke: S changed and restored the marker color.
+P0 migration smoke: D changed and restored the marker color.
+P0 migration smoke result (0): Entry, Practice, and WASD passed.
+
+macOS 构建
+Build Finished, Result: Success.
+Exiting batchmode successfully now!
+Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+
+Windows x64 构建
+Build Finished, Result: Success.
+Exiting batchmode successfully now!
+PE32+ executable (GUI) x86-64, for MS Windows
+
+macOS 独立应用启动
+Input System module state changed to: Initialized.
+Initialize engine version: 2022.3.62f3c1 (1623fc0bbb97)
+Initializing Metal device caps: Apple M1

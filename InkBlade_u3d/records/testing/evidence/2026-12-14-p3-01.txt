@@ -1,0 +1,18 @@
+墨刃 P3-01 三种武器与连段｜2026-12-14
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS arm64
+
+离线验证｜用 Unity 随附 mcs 编译战斗程序集与 Practice 脚本，引用对应 Editor 运行库和项目 Input System 程序集。从 Weapon Tuning 资产读出时序和范围，构造实际规则对象并逐帧核验。默认范围的回归对照将首段改为 0.45 后在相同站位打空，恢复后命中。
+PASS combat and Practice scripts compiled against Unity 2022.3.62f3c1 and Input System 1.14.2.
+PASS weapon assets, first-attack overrides and pose references load as YAML. All 41 PNGs match approved bytes and import anchors.
+PASS Longsword: 3 normal stages, 30-frame window, charge thresholds, 10-frame parry, counter and tunable range.
+PASS Broadsword: 2 normal stages, 15-frame window, charge thresholds, 8-frame parry, counter and tunable range.
+PASS DualBlades: 5 normal stages, 8-frame window, charge thresholds, 12-frame parry, counter and tunable range.
+P301_CORE_PASS 888 assertions.
+
+基础动作参数｜长剑 36／32／48 帧，大刀 26／30 帧，双刃 12／10／14／16／20 帧。大刀第二段双方位，双刃第四段以短范围旋斩，终段前移 0.55 并击退。输入缓冲覆盖长剑横斩、返斩及双刃反击和三级蓄力的接平 A。
+Play Mode｜阻塞。批处理导入与普通编辑器启动均返回以下授权信息。
+No valid Unity Editor license found. Please activate your license.
+日志分别报告缺少 com.unity.editor.headless 与 com.unity.editor.ui。精灵引用、单图导入设置和脚底锚点由 YAML 校验；Unity 实际导入、画面及键鼠复测待授权恢复。
+
+主工程复核｜使用归档后的代码和资产重跑同一组校验，888 项断言通过。两次 Unity 启动均已退出。Unity Hub 记录未出现隔离工程路径，临时工程已清理。

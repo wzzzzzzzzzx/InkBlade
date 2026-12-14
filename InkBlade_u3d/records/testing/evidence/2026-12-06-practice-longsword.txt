@@ -1,0 +1,21 @@
+墨刃 · 练习靶回满、长剑半速与特效 · 2026-12-06
+Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2 / macOS 14.6 arm64 Metal
+
+隔离工程从 Entry 进入 Practice，用 Input System 注入左键，并在 60 Hz 逻辑步上对照实际组件状态、精灵和脚底坐标。截图由练习场相机在 1280×720 渲染，逐项开关对应渲染器对照。隔离工程加用 Unity 图像编码模块输出 PNG。
+横斩、返斩和重劈分别为 36、32、48 帧，每个源姿势槽使用两个逻辑帧。三段总前移为 0.08、0.12、0.18，左右均符合预期。第 30 帧仍能在收势后接段。首段第 10 帧血量为 1000，第 11 帧扣 115。
+第九次横斩扣最后 80 点并进入倒地。下一逻辑帧原地回满，保留本次命中反馈，原段剩余活跃帧不重复扣血。下一剑可继续命中。关闭回满后可复现倒地和 Finished。
+三段剑光实际从活跃期出现，尾迹随动作收势。核对二档聚光、剑气左右发射与消失，剑气第 8 帧发射点与当前身体缩放后的剑尖坐标一致。飞行期间改变角色朝向，已发出的剑气继续原方向。远距离练习靶保持满血。
+功能代码、练习场、剑气图片和导入参数与隔离测试工程逐字节一致。Unity 退出码 0。
+
+POLISH_RENDER sweep: 196 changed pixels (RGB difference >= 30)
+POLISH_CHECK half-speed 36/32/48 and mirrored trails, direction 1
+POLISH_CHECK half-speed 36/32/48 and mirrored trails, direction -1
+POLISH_CHECK lethal zero -> 1000 next tick, retained hit feedback and per-segment deduplication
+POLISH_CHECK finite practice still supports round finish
+POLISH_RENDER sword-qi: 1198 changed pixels (RGB difference >= 30)
+POLISH_CHECK charge glow and tier-2 sword qi launch, motion and expiration, direction 1
+POLISH_RENDER charge-glow: 1115 changed pixels (RGB difference >= 30)
+POLISH_CHECK charge glow and tier-2 sword qi launch, motion and expiration, direction -1
+POLISH_PASS 1458 assertions
+
+归档后核对测试编辑器已退出，Unity 最近项目条目与本次隔离目录均已移除。

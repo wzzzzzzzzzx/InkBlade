@@ -1,0 +1,7 @@
+{
+  "name": "InkBlade.Combat",
+  "rootNamespace": "InkBlade.Combat",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

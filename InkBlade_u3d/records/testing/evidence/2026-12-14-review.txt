@@ -1,0 +1,9 @@
+Unity 2022.3.62f3c1 Mono / macOS 14.6 arm64. Combat + 2026-12-14-review.cs. No Play Mode.
+Recovery frame 17, energy 0: TryStartUltimate=False, cancel=True, state=Ultimate, remaining=0
+Recovery frame 17, energy 100: TryStartUltimate=False, cancel=True, state=Ultimate, remaining=100
+Body Y scale model 0.8: bottom=0.9596, HP=90
+Body Y scale model 1.25: bottom=1.7244, HP=100
+Box model gap=1.7600: overlap=False
+Box model gap=1.6933: overlap=True
+Sampling model 30 Hz: ticks=30, state=ChargeRelease
+Sampling model 60 Hz: ticks=29, state=GroundNormal

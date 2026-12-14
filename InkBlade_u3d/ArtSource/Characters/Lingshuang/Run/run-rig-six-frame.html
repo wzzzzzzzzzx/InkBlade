@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>凌霜 · 对称六帧骨架</title>
+  <link rel="stylesheet" href="rig-preview.css">
+</head>
+<body>
+<section id="run-cycle-sampling-compare">
+  <style>
+    #run-cycle-sampling-compare { display: grid; gap: calc(var(--font-size-base) * .65); }
+    #run-cycle-sampling-compare .compare-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--font-size-base); }
+    #run-cycle-sampling-compare .compare-lane { display: grid; gap: calc(var(--font-size-base) * .35); min-width: 0; }
+    #run-cycle-sampling-compare svg { display: block; width: 100%; height: 235px; color: var(--foreground); }
+    #run-cycle-sampling-compare .near-side { color: var(--viz-series-2, var(--blue)); }
+    #run-cycle-sampling-compare .far-side { color: var(--viz-series-3, var(--orange)); }
+    #run-cycle-sampling-compare .body-line { color: var(--muted-foreground); }
+    #run-cycle-sampling-compare .terrain { color: var(--border); }
+    #run-cycle-sampling-compare .limb { stroke: currentColor; fill: none; stroke-width: 3.5px; stroke-linejoin: round; stroke-linecap: round; }
+    #run-cycle-sampling-compare .far-side .limb { stroke-width: 2.4px; }
+    #run-cycle-sampling-compare .joint { stroke: currentColor; fill: var(--background); stroke-width: 1.5px; }
+    #run-cycle-sampling-compare .contact { stroke: currentColor; fill: none; stroke-width: 1.8px; }
+    #run-cycle-sampling-compare .compare-controls { align-items: center; }
+    #run-cycle-sampling-compare .compare-range { width: 100%; }
+    @media (max-width: 560px) { #run-cycle-sampling-compare .compare-pair { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <h2>凌霜侧身跑步骨架 · 对称六帧</h2>
+  <div class="viz-row text-small">
+    <span class="near-side">● 近侧</span>
+    <span class="far-side">◇ 远侧</span>
+    <span class="text-muted">0.72 秒一圈 · 左右各三帧</span>
+  </div>
+  <div class="compare-pair">
+    <div class="compare-lane">
+      <svg data-clip="six" role="img" aria-label="补充近脚承重后的六帧侧身跑步骨架"></svg>
+      <output data-status="six" class="text-small tabular-nums">1 / 6 · 近脚触地</output>
+    </div>
+  </div>
+  <label class="form-label compare-range">
+    <span class="sr-only">循环时间轴，拖动即暂停</span>
+    <input class="form-range compare-range" data-control="seek" type="range" min="0" max="720" value="0">
+  </label>
+  <div class="viz-row compare-controls">
+    <button class="btn btn-primary" data-control="play" type="button">播放</button>
+    <button class="btn" data-control="slow" aria-pressed="false" type="button">¼ 速</button>
+    <time class="text-small text-muted tabular-nums" data-control="time">0 / 720 ms</time>
+  </div>
+</section>
+<script type="application/json" id="run-cycle-sampling-data">{"schema":"inkblade/side-run-sprite-sampling/1","status":"approved","reviewDate":"2026-11-26","basis":"关节点为 [向前, 向上]，向前在屏幕上向左。纵坐标以地面为零，横坐标相对跟拍髋部。固定镜头可叠加 rootForward。距离为 Unity 世界单位。","bodyJointOrder":["hip","shoulder","head"],"limbJointOrder":["knee","ankle","heel","toe","elbow","wrist"],"cycle":720,"speed":4,"anchor":0.66,"poses":[{"phase":0,"label":"近脚触地","body":[[0,1.178],[0.11586,1.75651],[0.16786,1.96051]],"near":[[0.33548,0.68056],[0.505,0.105],[0.425,0],[0.66,0],[-0.02737,1.49291],[0.15349,1.27916]],"far":[[-0.06107,0.58112],[-0.621,0.36554],[-0.75067,0.39027],[-0.64579,0.17997],[0.19233,1.46642],[0.47055,1.43484]],"support":"near"},{"phase":0.225,"label":"近脚承重","body":[[0,1.12872],[0.11012,1.70836],[0.16212,1.91236]],"near":[[0.25333,0.58483],[-0.12938,0.12273],[-0.22132,0.02801],[0.012,0],[0.02869,1.41962],[0.25232,1.25113]],"far":[[0.55165,0.89276],[0.03319,0.59077],[-0.09113,0.54638],[0.10585,0.41823],[0.12058,1.40854],[0.38493,1.31624]],"support":"near"},{"phase":0.421,"label":"近脚后蹬","body":[[0,1.238],[0.10594,1.81841],[0.15794,2.02241]],"near":[[-0.19056,0.66906],[-0.54801,0.18716],[-0.6796,0.19765],[-0.55248,0],[0.15551,1.52253],[0.42965,1.46558]],"far":[[0.48786,0.88872],[0.57941,0.29575],[0.50465,0.18696],[0.73937,0.19847],[-0.01253,1.54279],[0.18716,1.34652]],"support":"near"},{"phase":0.5,"label":"远脚触地","body":[[0,1.178],[0.11586,1.75651],[0.16786,1.96051]],"near":[[-0.06107,0.58112],[-0.621,0.36554],[-0.75067,0.39027],[-0.64579,0.17997],[0.19233,1.46642],[0.47055,1.43484]],"far":[[0.33548,0.68056],[0.505,0.105],[0.425,0],[0.66,0],[-0.02737,1.49291],[0.15349,1.27916]],"support":"far"},{"phase":0.725,"label":"远脚承重","body":[[0,1.12872],[0.11012,1.70836],[0.16212,1.91236]],"near":[[0.55165,0.89276],[0.03319,0.59077],[-0.09113,0.54638],[0.10585,0.41823],[0.12058,1.40854],[0.38493,1.31624]],"far":[[0.25333,0.58483],[-0.12938,0.12273],[-0.22132,0.02801],[0.012,0],[0.02869,1.41962],[0.25232,1.25113]],"support":"far"},{"phase":0.921,"label":"远脚后蹬","body":[[0,1.238],[0.10594,1.81841],[0.15794,2.02241]],"near":[[0.48786,0.88872],[0.57941,0.29575],[0.50465,0.18696],[0.73937,0.19847],[-0.01253,1.54279],[0.18716,1.34652]],"far":[[-0.19056,0.66906],[-0.54801,0.18716],[-0.6796,0.19765],[-0.55248,0],[0.15551,1.52253],[0.42965,1.46558]],"support":"far"}],"frames":[[0,110],[1,150],[2,100],[3,110],[4,150],[5,100]]}</script>
+<script>
+(() => {
+  const root = document.getElementById("run-cycle-sampling-compare");
+  const data = JSON.parse(document.getElementById("run-cycle-sampling-data").textContent);
+  const find = name => root.querySelector('[data-control="' + name + '"]');
+  const play = find("play"), slow = find("slow"), seek = find("seek"), time = find("time");
+  const lanes = ["six"].map(name => ({
+    svg: root.querySelector('[data-clip="' + name + '"]'),
+    status: root.querySelector('[data-status="' + name + '"]'),
+    schedule: data.frames
+  }));
+  let elapsed = 0, speed = 1, last = null, timer = 0;
+  let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function sample(schedule, milliseconds) {
+    let remaining = milliseconds % data.cycle;
+    for (const [index, frame] of schedule.entries()) {
+      if (remaining < frame[1]) return {index, pose: data.poses[frame[0]]};
+      remaining -= frame[1];
+    }
+    return {index: 0, pose: data.poses[schedule[0][0]]};
+  }
+
+  function drawLane(lane, travel) {
+    const {svg, status, schedule} = lane;
+    const {index, pose} = sample(schedule, elapsed);
+    const width = svg.clientWidth || 320, height = svg.clientHeight || 235;
+    const ground = height - 26, center = width * 0.51, scale = Math.min((height - 43) / 2.22, width / 2.85);
+    const render = ([forward, up]) => [center - forward * scale, ground - up * scale];
+    const chain = (...points) => points.map((joint, step) => (step ? "L" : "M") + render(joint).join(" ")).join(" ");
+    const path = (...points) => '<path class="limb" d="' + chain(...points) + '"/>';
+    const circle = (point, radius, style) => {
+      const [left, top] = render(point);
+      return '<circle class="' + style + '" cx="' + left + '" cy="' + top + '" r="' + radius + '"/>';
+    };
+    const [hip, shoulder, head] = pose.body;
+    const limbs = name => {
+      const [knee, ankle, heel, toe, elbow, wrist] = pose[name];
+      const [left, top] = render(knee);
+      const mark = name === "near" ? circle(knee, 3.6, "joint") :
+        '<path class="joint" d="M' + left + ' ' + (top - 4) + 'l4 4 -4 4 -4 -4Z"/>';
+      return '<g class="' + name + '-side">' + path(hip, knee, ankle, heel, toe) + path(shoulder, elbow, wrist)
+        + mark + (pose.support === name ? circle(toe, 5.5, "contact") : '') + '</g>';
+    };
+    const spacing = data.cycle * data.speed / 8000, count = Math.ceil(width / (scale * spacing * 2)) + 2;
+    let ruler = '<g class="terrain"><path d="M0 ' + ground + ' H' + width + '" fill="none" stroke="currentColor"/>';
+    for (let index = -count; index <= count + 8; index++) {
+      const left = center - (data.anchor + index * spacing - travel) * scale;
+      if (left < 0 || left > width) continue;
+      ruler += '<path d="M' + left + ' ' + (ground + 3) + 'v' + (index % 4 === 0 ? 10 : 5)
+        + '" fill="none" stroke="currentColor"/>';
+    }
+    const body = '<g class="body-line">' + path(hip, shoulder, head) + circle(head, scale * 0.105, "joint")
+      + path([head[0] + 0.034, head[1] + 0.012], [head[0] + 0.143, head[1] + 0.012]) + '</g>';
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.innerHTML = ruler + '</g>' + limbs("far") + body + limbs("near");
+    status.textContent = (index + 1) + " / " + schedule.length + " · " + pose.label;
+  }
+
+  function draw() {
+    const travel = elapsed * data.speed / 1000;
+    lanes.forEach(lane => drawLane(lane, travel));
+    seek.value = Math.round(elapsed);
+    time.textContent = Math.round(elapsed) + " / " + data.cycle + " ms";
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    if (last !== null) elapsed = (elapsed + Math.min(now - last, 50) * speed) % data.cycle;
+    last = now;
+    draw();
+    timer = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    last = null;
+    cancelAnimationFrame(timer);
+    play.textContent = value ? "暂停" : "播放";
+    if (value) timer = requestAnimationFrame(tick);
+  }
+
+  play.addEventListener("click", () => setPlaying(!playing));
+  slow.addEventListener("click", () => {
+    speed = speed === 1 ? 0.25 : 1;
+    slow.setAttribute("aria-pressed", String(speed === 0.25));
+  });
+  seek.addEventListener("input", () => {
+    setPlaying(false);
+    elapsed = Number(seek.value);
+    draw();
+  });
+  const resize = new ResizeObserver(draw);
+  lanes.forEach(lane => resize.observe(lane.svg));
+  draw();
+  setPlaying(playing);
+})();
+</script>
+</body>
+</html>

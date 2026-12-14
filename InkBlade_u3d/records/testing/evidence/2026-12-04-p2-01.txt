@@ -1,0 +1,30 @@
+墨刃 P2-01 动作状态与计时｜2026-12-04
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal，Unity Editor Play Mode
+
+纯 C#｜用 Unity 随附的 mcs、mono 编译并执行战斗程序集逐帧验证。
+PASS transitions: Idle, Moving, Jumping, AirNormal, GroundNormal, Charging, ChargeRelease, Parry, ParryCounter, Dodge, Skill, Ultimate; parry frames 2/3/5/6 edges.
+PASS D-02 compatibility: 5/3/10 frames, input rejected at 18 and accepted on 19; first/last active hit; inclusive reach/depth, out-of-range/behind/depth miss, facing mirror, 115 damage.
+PASS two independent segments and two targets; repeated samples per segment ignored; reentry clears hit history.
+PASS 15-frame hitstun, lethal clamp, sticky knockdown/finished, next-round health and action reset.
+
+Unity Editor｜由 Entry 启动 Practice，逐帧对照渲染、状态和血量。
+P201_CHECK Entry -> Practice idle; 60 Hz, spawn attack MISS at 8, still 1000 HP.
+P201_CHECK D moved -3.80 -> -0.20 in 54 ticks; stop returned Idle.
+P201_CHECK active damage on 6, 115 damage, 885 HP; all 18 slash slots, facing, phases and suppressed jump/dodge/move verified.
+P201_CHECK S separated depth, in-range slash MISS at 8, 885 HP preserved.
+P201_CHECK Space jump, LMB rejected in air, Shift during jump: dodge frames 1-11, invulnerability 1-7, stamina 75; resumed jump and landed.
+P201_CHECK approached from the right and faced left; mirrored slash hit for 115, 770 HP.
+P201_CHECK ninth hit clamps the last 80 HP to zero; target stays in Knockdown, player enters Finished after recovery.
+P201_CHECK Practice reloaded: both Idle, player spawn and 1000 target HP restored.
+P201_PASS，Unity 退出码 0。
+截图为同一轮 1088×612 Game 视图，分别显示第 6 帧与回合结束。
+P2-01 的空中平 A、蓄力、蓄力释放、振刀、反击、技能、大招经纯规则入口验证；键鼠入口按 P2-02／P4 接续。
+
+主工程战斗程序集重新编译与逐帧验证通过。隔离工程进程退出并归档后，核对 Unity Hub 无该路径记录，隔离目录已删除。
+
+P2-02 开工前复核｜2026-12-04
+用 Unity 随附的 mcs 和 mono 重新编译主工程战斗规则源码，并在临时目录运行逐帧检查。
+PASS P2-01 current combat sources: 78 assertions
+覆盖 18 帧阶段、活跃窗口首尾、朝向镜像、横向与纵深边界、同段去重、分段和不同目标独立结算、振刀首尾、倒地与下一轮重置。
+Unity 画面与实际按键路径沿用上方归档的 Play Mode 记录。

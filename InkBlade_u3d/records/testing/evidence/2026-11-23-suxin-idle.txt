@@ -1,0 +1,22 @@
+ART-01 / P1-01 · 素心待机图替换验证
+2026-11-23 · InkBlade 0.1.0 · Unity 2022.3.62f3c1 (1623fc0bbb97)
+macOS 14.6 arm64 · Apple M1 Metal · 隔离工程批处理 Play Mode
+
+从 Entry 进入 Practice，以同一台场景相机将新旧精灵分别渲染到 1280×720。对照帧只包含相机渲染，不含 OnGUI 提示。通过后只将 PNG 与两项导入参数同步到主工程，未修改场景或重新打包。
+
+旧图 335×455，Pivot (159, 10)，220 PPU；原件保存在 InkBlade_c++/assets/art/characters/suxin/sprites/body/idle_01.png。
+新图为生成的清边版透明 PNG，1051×1497，Pivot (496, 82)，683 PPU。
+保留 GUID 73b67f3965d40439396863ca296baddd、Depth Reference 世界坐标 (0.9, -2.1, 0)、Transform 缩放 1、Sprite Sort Point 为 Pivot。
+按 alpha≥128 的轮廓像素中心计算，鞋底和头顶在 720 高的正交投影中相对旧图分别变化 -0.15 px 和 -0.12 px（向上为正）。
+同镜头下新图的头身关系更舒展，袖口和鞋底轮廓更连续。
+
+自动排序对照：同一位置分别渲染相同 Sorting Order、强制凌霜在前、强制凌霜在后。比较全帧像素，排除角色未重叠的假通过。
+- 凌霜脚底 Y=-1.90：实际帧与「凌霜在后」相同；与相反顺序相差 6011 像素。
+- 凌霜脚底 Y=-2.30：实际帧与「凌霜在前」相同；与相反顺序相差 5472 像素。
+Unity 验证进程退出码 0。
+
+同目录截图
+2026-11-23-suxin-idle-before.png
+2026-11-23-suxin-idle-after.png
+2026-11-23-suxin-idle-far.png
+2026-11-23-suxin-idle-near.png

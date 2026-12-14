@@ -1,0 +1,418 @@
+{
+  "schema": "inkblade/character-weapon-sprites/1",
+  "status": "approved",
+  "approvedDate": "2026-12-01",
+  "sourceRig": "../../../Weapons/Longsword/longsword-rig.json",
+  "character": "凌霜",
+  "weapon": "长剑",
+  "facing": "left",
+  "tickRate": 60,
+  "canvasPx": [
+    896,
+    736
+  ],
+  "pivotTopLeftPx": [
+    410,
+    650
+  ],
+  "unityPivot": [
+    0.4575892857142857,
+    0.11684782608695654
+  ],
+  "pixelsPerUnit": 193,
+  "normalOrder": [
+    "slash",
+    "reverse",
+    "chop"
+  ],
+  "clips": {
+    "slash": {
+      "label": "一段 · 横斩",
+      "phases": [
+        5,
+        3,
+        10
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/slash-00.png",
+          "label": "持剑准备",
+          "rootForward": 0,
+          "tip": [
+            194,
+            267
+          ],
+          "guard": [
+            372,
+            340
+          ]
+        },
+        {
+          "t": 3,
+          "file": "Frames/slash-03.png",
+          "label": "回身引剑",
+          "rootForward": -0.04
+        },
+        {
+          "t": 5,
+          "file": "Frames/slash-05.png",
+          "label": "跨步出剑",
+          "rootForward": 0.01
+        },
+        {
+          "t": 7,
+          "file": "Frames/slash-07.png",
+          "label": "横斩越过身前",
+          "rootForward": 0.17,
+          "tip": [
+            78,
+            333
+          ],
+          "guard": [
+            280,
+            331
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/slash-10.png",
+          "label": "止剑卸力",
+          "rootForward": 0.24
+        },
+        {
+          "t": 14,
+          "file": "Frames/slash-14.png",
+          "label": "后脚跟进",
+          "rootForward": 0.2,
+          "tip": [
+            217,
+            495
+          ],
+          "guard": [
+            314,
+            409
+          ]
+        },
+        {
+          "t": 18,
+          "file": "Frames/reverse-00.png",
+          "label": "转腰接返斩",
+          "rootForward": 0.16
+        }
+      ]
+    },
+    "reverse": {
+      "label": "二段 · 返斩",
+      "phases": [
+        5,
+        3,
+        8
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/reverse-00.png",
+          "label": "接横斩余势",
+          "rootForward": 0.16
+        },
+        {
+          "t": 3,
+          "file": "Frames/reverse-03.png",
+          "label": "扣腕回带",
+          "rootForward": 0.14
+        },
+        {
+          "t": 5,
+          "file": "Frames/reverse-05.png",
+          "label": "反向发力",
+          "rootForward": 0.22
+        },
+        {
+          "t": 7,
+          "file": "Frames/reverse-07.png",
+          "label": "回斩挑起",
+          "rootForward": 0.28,
+          "tip": [
+            165,
+            239
+          ],
+          "guard": [
+            345,
+            294
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/reverse-10.png",
+          "label": "顺势提剑",
+          "rootForward": 0.3
+        },
+        {
+          "t": 13,
+          "file": "Frames/reverse-13.png",
+          "label": "抬剑接续",
+          "rootForward": 0.3,
+          "tip": [
+            276,
+            131
+          ],
+          "guard": [
+            371,
+            251
+          ]
+        },
+        {
+          "t": 16,
+          "file": "Frames/chop-00.png",
+          "label": "衔接上举",
+          "rootForward": 0.3
+        }
+      ]
+    },
+    "chop": {
+      "label": "三段 · 重劈",
+      "phases": [
+        8,
+        4,
+        12
+      ],
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/chop-00.png",
+          "label": "接返斩提剑",
+          "rootForward": 0.3
+        },
+        {
+          "t": 4,
+          "file": "Frames/chop-04.png",
+          "label": "抬剑蓄势",
+          "rootForward": 0.26
+        },
+        {
+          "t": 8,
+          "file": "Frames/chop-08.png",
+          "label": "踏步下劈",
+          "rootForward": 0.35
+        },
+        {
+          "t": 10,
+          "file": "Frames/chop-10.png",
+          "label": "重心下压",
+          "rootForward": 0.48,
+          "tip": [
+            155,
+            487
+          ],
+          "guard": [
+            383,
+            381
+          ]
+        },
+        {
+          "t": 13,
+          "file": "Frames/chop-13.png",
+          "label": "刹住下劈",
+          "rootForward": 0.5
+        },
+        {
+          "t": 18,
+          "file": "Frames/chop-18.png",
+          "label": "收剑回身",
+          "rootForward": 0.48
+        },
+        {
+          "t": 21,
+          "file": "Frames/chop-21.png",
+          "label": "跟步回稳",
+          "rootForward": 0.51,
+          "tip": [
+            208,
+            340
+          ],
+          "guard": [
+            347,
+            346
+          ]
+        },
+        {
+          "t": 24,
+          "file": "Frames/chop-24.png",
+          "label": "收势站定",
+          "rootForward": 0.53
+        }
+      ]
+    },
+    "hold": {
+      "label": "按住蓄力",
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/slash-00.png",
+          "label": "开始按住",
+          "rootForward": 0,
+          "tip": [
+            194,
+            267
+          ],
+          "guard": [
+            372,
+            340
+          ]
+        },
+        {
+          "t": 7,
+          "file": "Frames/hold-07.png",
+          "label": "落髋敛剑",
+          "rootForward": -0.03,
+          "tip": [
+            229,
+            282
+          ],
+          "guard": [
+            406,
+            373
+          ]
+        },
+        {
+          "t": 12,
+          "file": "Frames/hold-12.png",
+          "label": "蓄力站姿",
+          "rootForward": -0.07,
+          "tip": [
+            318,
+            266
+          ],
+          "guard": [
+            497,
+            364
+          ]
+        }
+      ]
+    },
+    "release": {
+      "label": "松手释放",
+      "frames": [
+        {
+          "t": 0,
+          "file": "Frames/hold-12.png",
+          "label": "松手出剑",
+          "rootForward": -0.07,
+          "tip": [
+            318,
+            266
+          ],
+          "guard": [
+            497,
+            364
+          ]
+        },
+        {
+          "t": 3,
+          "file": "Frames/release-03.png",
+          "label": "引剑提肩",
+          "rootForward": -0.04,
+          "tip": [
+            438,
+            92
+          ],
+          "guard": [
+            437,
+            271
+          ]
+        },
+        {
+          "t": 7,
+          "file": "Frames/release-07.png",
+          "label": "挥出剑气",
+          "rootForward": 0.18,
+          "tip": [
+            88,
+            322
+          ],
+          "guard": [
+            286,
+            321
+          ]
+        },
+        {
+          "t": 10,
+          "file": "Frames/release-10.png",
+          "label": "剑气离刃",
+          "rootForward": 0.23
+        },
+        {
+          "t": 16,
+          "file": "Frames/release-16.png",
+          "label": "收剑回稳",
+          "rootForward": 0.19
+        },
+        {
+          "t": 20,
+          "file": "Frames/release-20.png",
+          "label": "收剑归位",
+          "rootForward": 0.205,
+          "tip": [
+            194,
+            307
+          ],
+          "guard": [
+            341,
+            341
+          ]
+        },
+        {
+          "t": 24,
+          "file": "Frames/release-24.png",
+          "label": "收势站定",
+          "rootForward": 0.22
+        }
+      ]
+    }
+  },
+  "charge": {
+    "tiers": [
+      {
+        "threshold": 30,
+        "reach": 2.1,
+        "beamHeight": 0.37,
+        "travel": 20,
+        "label": "一档"
+      },
+      {
+        "threshold": 60,
+        "reach": 3.15,
+        "beamHeight": 0.56,
+        "travel": 24,
+        "label": "二档"
+      },
+      {
+        "threshold": 90,
+        "reach": 4.7,
+        "beamHeight": 0.86,
+        "travel": 28,
+        "label": "三档"
+      }
+    ],
+    "releaseDuration": 24,
+    "emit": 7,
+    "projectile": {
+      "file": "Effects/sword-qi.png",
+      "pixelSize": [
+        768,
+        211
+      ],
+      "noseNormalized": [
+        0.014,
+        0.56
+      ]
+    },
+    "originFrame": "Frames/release-07.png"
+  },
+  "previewNotes": [
+    "位置向前为正，面向画面左侧。rootForward 为骨架审阅的地面轨迹，游戏位移由战斗逻辑驱动。",
+    "阶段边界与蓄力档位来自已验收骨架。剑气规模、速度和长度为美术审阅数值。",
+    "跨段共享衔接图，仅展示获得认可的原骨架。重劈前额外位移的机制提案见 record.md。"
+  ]
+}

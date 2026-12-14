@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨刃 · 大刀两段骨架</title>
+<style>
+  :root { color-scheme:light; color:#203a34; background:#edf2ed; font:15px/1.55 system-ui,"PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { max-width:980px; margin:auto; padding:clamp(12px,3vw,32px); }
+  h1 { margin:0 0 .35rem; font-size:clamp(25px,5vw,38px); }
+  p { margin:.4rem 0; color:#506861; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+  nav { margin:14px 0 10px; }
+  button,select { padding:6px 9px; border:1px solid #b7cbc1; border-radius:7px; color:inherit; background:#fff; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"],#play { color:#fff; background:#24554a; border-color:#24554a; }
+  button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #267764; outline-offset:3px; }
+  section { border:1px solid #c6d7ce; border-radius:11px; overflow:hidden; background:#fff; }
+  canvas { display:block; width:100%; height:auto; background:#fafcf8; }
+  .controls { padding:12px clamp(10px,3vw,19px) 15px; }
+  .status { justify-content:space-between; font-variant-numeric:tabular-nums; }
+  #seek { width:100%; margin:8px 0; }
+  label { display:inline-flex; gap:4px; align-items:center; }
+  input { accent-color:#28695b; }
+  #phases { display:flex; gap:1px; margin:4px 0 10px; border-radius:4px; overflow:hidden; }
+  #phases span { min-width:0; flex-basis:0; padding:2px 0; background:#e9efe9; text-align:center; color:#4a6259; font-size:12px; white-space:nowrap; }
+  #phases .swing { background:#f7e7ce; }
+  #phases .current { box-shadow:inset 0 -3px #377b6b; font-weight:700; }
+  #markers { margin-top:11px; }
+  #markers button { padding:3px 6px; font-size:12px; }
+  #note { font-size:13px; }
+  .near { color:#8f5311; } .far { color:#9b416b; }
+  @media (max-width:460px) { #phases span { overflow:hidden; font-size:11px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>大刀 · 横展接砸地</h1>
+  <p>双手持刀骨架 · P3-01 评审。默认 ⅔×；可切回原速 1×，或用 ¼× 查看转肩、落脚和落点。</p>
+  <nav id="modes" class="row" aria-label="选择动作">
+    <button type="button" data-mode="combo" aria-pressed="true">两段连播</button>
+    <button type="button" data-mode="slash" aria-pressed="false">只看横展</button>
+    <button type="button" data-mode="slam" aria-pressed="false">只看砸地</button>
+  </nav>
+  <section aria-label="大刀动态骨架播放器">
+    <canvas id="stage" width="880" height="388" role="img" aria-label="朝左的双手大刀骨架、刀路和地面触点"></canvas>
+    <div class="controls">
+      <div class="row status"><strong id="pose"></strong><span id="clock"></span></div>
+      <input type="range" id="seek" min="0" step="1" value="0" aria-label="拖动进度并暂停">
+      <div id="phases" aria-label="起手、活跃和收势区间"></div>
+      <div class="row">
+        <button type="button" id="play">播放</button>
+        <button type="button" id="back">← 上一帧</button>
+        <button type="button" id="next">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1× · 原速</option><option value="0.6666666666666666" selected>⅔× · 默认</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input type="checkbox" id="guides" checked> 显示刀路与落点</label>
+        <label><input type="checkbox" id="loop" checked> 循环</label>
+      </div>
+      <div id="markers" class="row" aria-label="跳到关键姿势"></div>
+      <p><span class="near">● 近侧肢体</span>　<span class="far">● 远侧肢体</span>　○ 支撑脚</p>
+      <p id="note"></p>
+    </div>
+  </section>
+</main>
+<script src="broadsword-rig-data.js"></script>
+<script src="broadsword-rig-motion.js"></script>
+<script src="broadsword-rig-preview.js"></script>
+</body>
+</html>

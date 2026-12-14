@@ -1,0 +1,11 @@
+Windows x64 构建证据
+m_EditorVersion: 2022.3.62f3c1
+    "com.unity.inputsystem": "1.14.2",
+[ 24/156    0s] CopyFiles 桌面/InkBlade_win/InkBlade_2022_test.exe
+Build completed with a result of 'Succeeded' in 20 seconds (19620 ms)
+PE32+ executable (GUI) x86-64, for MS Windows
+同目录含 UnityPlayer.dll 和 InkBlade_2022_test_Data。数据目录含 level0 和 level1。
+
+Windows 实机运行证据
+
+用户通过 ToDesk 操作自己的 Windows 电脑，确认应用能正常启动并在练习场收到四个方向的亮度反馈。

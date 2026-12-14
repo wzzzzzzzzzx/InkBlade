@@ -1,0 +1,65 @@
+P1-03 闪避与体力验证
+2026-11-24 · InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) · Input System 1.14.2 · macOS 14.6 arm64 · Apple M1 Metal
+
+动作来源与配置
+旧版 updateFighter 的闪避为 120 参考像素、0.18 秒，转换为 1.20 世界单位和 11 个 60 Hz 逻辑帧。无敌按 v1.1 范围选第 1–7 帧。
+旧版凌霜 dodge_01.png 与主工程已导入的 LingshuangRun2.png 字节相同，场景闪避动作直接引用该精灵。
+体力以 v1.1 为准，上限 100，消耗 25。结束后 30 帧保持原值，随后每帧恢复 0.25。
+
+独立规则验证
+用 Unity 随附 mcs 编译 InkBlade.Combat 并用 Mono 运行临时校验程序。
+P1-03 PASS starts full and outside dodge
+P1-03 PASS 7 protected frames of 11, cost 25, direction locked and normalized to 1.20 units
+P1-03 PASS 30 full recovery-delay ticks and first increment on tick 31
+P1-03 PASS recovers 15 points over 60 recovery ticks
+P1-03 PASS caps recovery at 100
+P1-03 PASS backsteps opposite both facing directions
+P1-03 PASS charges exactly 25 at each successful start
+P1-03 PASS charges exactly 25 at each successful start
+P1-03 PASS charges exactly 25 at each successful start
+P1-03 PASS charges exactly 25 at each successful start
+P1-03 PASS at exactly 25 the fourth dodge succeeds, the fifth at 0 is rejected
+P1-03 PASS rejected requests do not reset regeneration
+P1-03 PASS all four edges clamp displacement without extending the window or refunding the cost
+
+Unity Play Mode
+用主工程干净副本由 Entry 进入 Practice，使用两个 Shift 绑定和 WASD 模拟键盘。四次闪避逐帧核查体力、姿态和无敌状态。
+共 62 项检查通过。下列日志列出第一次的所有主动帧，其余三次的重复逐帧项省略。
+P1-03 PASS Entry loaded Practice.
+P1-03 PASS Stamina HUD reads Player's real component.
+P1-03 PASS Player starts with full stamina and no protection.
+P1-03 PASS Prepared front depth boundary by walking.
+P1-03 PASS Dodge 1 frame 1 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 2 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 3 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 4 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 5 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 6 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 7 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 8 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 9 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 10 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 frame 11 has the expected cost, pose and invulnerability.
+P1-03 PASS Dodge 1 locks the expected direction (0.85, 0.85), retains the correct facing, and lasts 11 ticks.
+P1-03 PASS Holding Shift triggers once. Stamina stays 75 through 30 ticks and rises to 75.25 on tick 31.
+P1-03 PASS Dodge 2 locks the expected direction (-1.20, 0.00), retains the correct facing, and lasts 11 ticks.
+P1-03 PASS Dodge 3 locks the expected direction (-1.20, 0.00), retains the correct facing, and lasts 11 ticks.
+P1-03 PASS Dodge 4 locks the expected direction (1.20, 0.00), retains the correct facing, and lasts 11 ticks.
+P1-03 PASS Fifth request is rejected at 0.25 stamina.
+P1-03 PASS Stamina gains 15 points in one second after the delay.
+P1-03 PASS Stamina caps at 100.
+P1-03 PASS Normal walking still uses the right boundary.
+P1-03 PASS Dodging into the right boundary clamps to the edge and still consumes stamina.
+P1-03 PASS Edge clamp leaves the last dodge frame unchanged.
+P1-03 PASS Space still reaches 2 units and lands back at the same foot point.
+P1-03 PASS Shift can move the foot projection during a jump.
+P1-03 PASS Airborne dodge leaves the original 36-tick jump timing intact.
+P1-03 result (0).
+
+截图为第 7 帧的 960×540 Metal 相机画面。
+2026-11-24-p1-03-dodge.png
+主工程与验证副本的 P1-03 源文件逐字节一致。核对场景 GUID、走位速度 4、跑步模式选项、跳跃配置、输入资产和文档基线。
+命中与免伤集成属于 P2；本次验证体力、位置、无敌窗口与表现。
+
+清理复核
+验证进程已退出。证据归档后已删除本次临时工程目录，Unity Hub 数据中没有对应路径记录。

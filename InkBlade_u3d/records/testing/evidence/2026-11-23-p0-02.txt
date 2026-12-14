@@ -1,0 +1,33 @@
+P0-02 职责与配置验证
+2026-11-23 · macOS 14.6 arm64 · Unity 2022.3.62f3c1 (1623fc0bbb97) · Input System 1.14.2
+
+独立运行纯 C# 配置
+用 Unity 随附的 mcs 将 Assets/Scripts/Combat/*.cs 编译为独立 DLL，使用 Mono 6.13.0 执行临时验证程序。程序仅引用该 DLL 和 .NET 基础程序集。
+P0-02 PASS Standalone Mono verified the pure C# definitions, independent weapon swaps and invalid input handling.
+
+Unity Play Mode
+复制 Assets、Packages 与 ProjectSettings 到无 Library 的临时工程，以 -batchmode -nographics 运行临时 Editor 验证入口。
+从 Entry 进入 Practice。为模拟键盘使用项目既有的无图形模式手动更新与焦点设置。模拟配置只作用于临时副本。
+P0-02 PASS Build scene list remains Entry and Practice.
+P0-02 PASS Practice read Ling Shuang and Longsword from two assigned assets.
+P0-02 PASS Unity compiled the core assembly without Unity references.
+P0-02 PASS Loaded 凌霜 / 长剑 with the v1.1 tuning values.
+P0-02 PASS Loaded 凌霜 / 大刀 with the v1.1 tuning values.
+P0-02 PASS Loaded 凌霜 / 双刃 with the v1.1 tuning values.
+P0-02 PASS Loaded 墨痕 / 长剑 with the v1.1 tuning values.
+P0-02 PASS Loaded 墨痕 / 大刀 with the v1.1 tuning values.
+P0-02 PASS Loaded 墨痕 / 双刃 with the v1.1 tuning values.
+P0-02 PASS Loaded 素心 / 长剑 with the v1.1 tuning values.
+P0-02 PASS Loaded 素心 / 大刀 with the v1.1 tuning values.
+P0-02 PASS Loaded 素心 / 双刃 with the v1.1 tuning values.
+P0-02 PASS An edited asset produces a fresh snapshot without changing the old snapshot, the weapon or the scene asset.
+P0-02 PASS Entry loaded Practice and the input marker is visible.
+P0-02 PASS W changed and restored color without movement.
+P0-02 PASS A changed and restored color without movement.
+P0-02 PASS S changed and restored color without movement.
+P0-02 PASS D changed and restored color without movement.
+P0-02 result (0).
+
+静态核对
+资源 GUID 唯一，Practice 的两个引用分别定位到 Lingshuang.asset 和 Longsword.asset。基线文档、Entry、SpriteImportLab、输入脚本、输入资源、构建场景列表和包文件的 SHA-256 与实施前一致。
+角色生命上限和攻击系数取自基线 v1.1 P4 表，武器首段倍率取自 P3 表。

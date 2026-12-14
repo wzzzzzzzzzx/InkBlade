@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d4488c1a434965afbfb6b7c147a878, type: 3}
+  m_Name: Longsword
+  m_EditorClassIdentifier: 
+  displayName: "\u957F\u5251"
+  firstNormalAttackMultiplier: 1
+  useCombatProfile: 1
+  kind: 0
+  comboWindow: 30
+  chargeMoveScale: 0.5
+  counterMultiplier: 1.2
+  normals:
+  - startup: 10
+    active: 6
+    recovery: 20
+    reach: 0
+    depth: -1
+    push: 0.18
+    advance: -1
+    around: 0
+    poses: []
+  - startup: 10
+    active: 6
+    recovery: 16
+    reach: 0
+    depth: -1
+    push: 0.18
+    advance: -1
+    around: 0
+    poses: []
+  - startup: 16
+    active: 8
+    recovery: 24
+    reach: 0
+    depth: -1
+    push: 0.45
+    advance: -1
+    around: 0
+    poses: []
+  followupMultipliers:
+  - 1
+  - 1.5
+  airNormal:
+    startup: 6
+    active: 4
+    recovery: 10
+    reach: 0
+    depth: -1
+    push: 0.18
+    advance: 0
+    around: 0
+    poses: []
+  parry:
+    startup: 2
+    active: 10
+    recovery: 8
+    reach: 0
+    depth: -1
+    push: 0.18
+    advance: 0
+    around: 0
+    poses: []
+  counter:
+    startup: 5
+    active: 1
+    recovery: 8
+    reach: 2.1
+    depth: -1
+    push: 0.35
+    advance: 0
+    around: 0
+    poses: []
+  chargeRelease:
+    startup: 7
+    active: 4
+    recovery: 13
+    reach: 0
+    depth: -1
+    push: 0.18
+    advance: 0
+    around: 0
+    poses: []
+  chargeTiers:
+  - holdFrames: 30
+    weaponMultiplier: 1.5
+    armorLayers: 1
+    push: 0.45
+    launch: 0
+  - holdFrames: 60
+    weaponMultiplier: 2
+    armorLayers: 2
+    push: 0.6
+    launch: 0
+  - holdFrames: 90
+    weaponMultiplier: 3
+    armorLayers: 3
+    push: 0.75
+    launch: 0.9
+  readyPose: {fileID: 0}
+  chargingPoses: []

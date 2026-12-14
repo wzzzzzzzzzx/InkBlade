@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>凌霜 · 大刀与双刃蓄力</title>
+  <style>
+    :root { color-scheme:light; background:#eef2ec; color:#223c36; font:15px/1.55 system-ui,"PingFang SC",sans-serif; }
+    * { box-sizing:border-box }
+    body { margin:0 }
+    main { max-width:1230px; margin:auto; padding:clamp(12px,3vw,32px) }
+    h1 { font-size:clamp(23px,4vw,36px); margin:0 0 12px }
+    .row { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+    nav { display:flex; flex-wrap:wrap; gap:18px; margin-bottom:12px }
+    button,select { min-height:34px; color:inherit; background:#fff; border:1px solid #b8cbc2; padding:4px 11px; border-radius:7px; font:inherit }
+    button,select,input { cursor:pointer }
+    button[aria-pressed="true"],#play { color:white; background:#245649; border-color:#245649 }
+    button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #2b8b73; outline-offset:2px }
+    label { display:inline-flex; align-items:center; gap:4px }
+    section { border:1px solid #c8d8d0; background:#fff; border-radius:12px; overflow:hidden }
+    .stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:#c8d8d0 }
+    .stages[data-rig="true"] { grid-template-columns:minmax(0,1fr) }
+    figure { margin:0; min-width:0; background:#f8faf5 }
+    figcaption { padding:6px 13px; color:#365449; font-weight:650 }
+    canvas { display:block; width:100%; height:auto }
+    #character { background:#142c2c }
+    .controls { padding:12px 15px 16px }
+    .status { justify-content:space-between; font-variant-numeric:tabular-nums }
+    #seek { display:block; width:100%; accent-color:#287967; margin:9px 0 0 }
+    #meter { display:flex; gap:2px; margin:2px 0 10px; font-size:12px; color:#34564b }
+    #meter span { min-width:0; white-space:nowrap; overflow:hidden; text-align:center; background:#edf4ec; border-radius:5px }
+    #meter .release { background:#dcecea }
+    #marks { margin-top:8px }
+    #marks button { font-size:12px }
+    #note,#state { margin:7px 0 0; color:#44675d; font-size:13px }
+    [hidden] { display:none!important }
+    @media(max-width:660px){ .stages { grid-template-columns:minmax(0,1fr) } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>凌霜 · 大刀与双刃蓄力</h1>
+  <nav aria-label="选择武器和蓄力档位">
+    <div class="row" id="weapons">
+      <button type="button" data-weapon="broadsword" aria-pressed="true">大刀 · 旋风斩</button>
+      <button type="button" data-weapon="dualblades" aria-pressed="false">双刃 · 突进斩</button>
+    </div>
+    <div class="row" id="tiers">
+      <button type="button" data-tier="1" aria-pressed="false">一档</button>
+      <button type="button" data-tier="2" aria-pressed="false">二档</button>
+      <button type="button" data-tier="3" aria-pressed="true">三档</button>
+    </div>
+  </nav>
+  <section aria-label="蓄力动作播放器">
+    <div class="stages" id="stages">
+      <figure><figcaption>动作骨架</figcaption><canvas id="rig" width="920" height="360" role="img" aria-label="蓄力骨架与侧视刀路"></canvas></figure>
+      <figure id="art"><figcaption>凌霜</figcaption><canvas id="character" width="920" height="360" role="img" aria-label="凌霜角色动作及特效"></canvas></figure>
+    </div>
+    <div class="controls">
+      <div class="row status"><strong id="pose"></strong><span id="clock"></span></div>
+      <input id="seek" type="range" min="0" value="0" aria-label="播放进度">
+      <div id="meter" aria-hidden="true"></div>
+      <div class="row">
+        <button type="button" id="play">播放</button>
+        <button type="button" id="back" aria-label="上一刻度">← 上一帧</button>
+        <button type="button" id="next" aria-label="下一刻度">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1× · 原速</option><option value=".6666666667">⅔×</option><option value=".5">½×</option><option value=".25">¼×</option></select></label>
+        <label><input type="checkbox" id="effects" checked> 动态特效</label>
+        <label><input type="checkbox" id="guides" checked> 范围／位移参考</label>
+        <label><input type="checkbox" id="plain"> 纯色背景</label>
+        <label><input type="checkbox" id="loop" checked> 循环</label>
+      </div>
+      <div class="row" id="marks" aria-label="关键姿势"></div>
+      <p id="state" role="status"></p>
+      <p id="note">刻度以 60 Hz 计。刀光范围、突进距离与释放时序用于离线美术预览。</p>
+    </div>
+  </section>
+</main>
+<script src="../../../Weapons/DualBlades/dualblades-rig-data.js"></script>
+<script src="../../../Weapons/DualBlades/dualblades-rig-motion.js"></script>
+<script src="../../../Weapons/ChargeAttacks/charge-rig.js"></script>
+<script src="sprites.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

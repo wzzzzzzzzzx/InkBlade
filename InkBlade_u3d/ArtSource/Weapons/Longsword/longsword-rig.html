@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨刃 · 长剑动作骨架</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 15px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #142c2b;
+    background: #f0f3f0;
+    --line: #d8e1db;
+    --muted: #516864;
+    --ink: #173936;
+    --near: #875608;
+    --far: #944b70;
+    --blade: #08758a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(980px, 100% - 32px); margin: clamp(22px, 5vw, 55px) auto; }
+  h1 { margin: 0 0 14px; font-size: clamp(28px, 5vw, 40px); letter-spacing: -.045em; }
+  .modes, .controls, .legend, .marker-list, .tiers { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; min-height: 36px;
+    font: inherit; color: inherit; background: #fff; cursor: pointer;
+  }
+  button:hover { border-color: #809f93; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #087d85; outline-offset: 3px; }
+  button[aria-pressed="true"], #play { background: var(--ink); color: #fafcf9; border-color: var(--ink); }
+  .stage { margin-top: 14px; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; background: #fcfdfa; }
+  .stage-head, .stage-foot, .transport { padding: 13px clamp(12px, 2.6vw, 24px); }
+  .stage-head, .stage-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap;
+  }
+  .stage-head { border-bottom: 1px solid #e9eeea; }
+  .stage-head h2 { margin: 0; font-size: 17px; }
+  .legend { font-size: 13px; color: var(--muted); gap: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: currentColor; border-radius: 50%; }
+  .near { color: var(--near); }
+  .far { color: var(--far); }
+  .blade { color: var(--blade); }
+  canvas { width: 100%; height: clamp(224px, 47vw, 365px); display: block; }
+  .stage-foot { min-height: 49px; font-size: 14px; }
+  #counter { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .transport { border-top: 1px solid var(--line); }
+  #seek { display: block; width: 100%; margin: 7px 0 14px; accent-color: #205c57; }
+  .phase-track { display: flex; height: 23px; overflow: hidden; border-radius: 4px; color: #224642; gap: 2px; }
+  .phase-track span { min-width: 0; overflow: hidden; font-size: 11px; line-height: 23px; text-align: center; white-space: nowrap; background: #deebe4; }
+  .phase-track .active, .phase-track .emit { background: #bde3e4; }
+  .phase-track .recovery { background: #e9eae2; }
+  .phase-track .current { box-shadow: inset 0 -3px #247670; }
+  .controls { margin-top: 12px; }
+  label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+  select { font: inherit; border-radius: 5px; border: 1px solid var(--line); padding: 5px; color: var(--ink); background: #fff; }
+  input[type="checkbox"] { accent-color: #205c57; }
+  .tiers:not([hidden]) { margin-top: 12px; }
+  .tiers[hidden] { display: none; }
+  .marker-list { gap: 7px; margin-top: 12px; }
+  .marker-list button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+  .marker-list button[aria-current="true"] { border-color: #34827c; background: #e5f1ec; }
+  .hint { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+  @media (max-width: 570px) {
+    main { width: calc(100% - 22px); }
+    button { padding-inline: 9px; }
+    .stage-head, .stage-foot { padding-block: 8px; }
+    .phase-track span { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>长剑动作骨架</h1>
+  <nav class="modes" aria-label="选择动作">
+    <button type="button" data-mode="combo" aria-pressed="true">三段连播</button>
+    <button type="button" data-mode="slash" aria-pressed="false">横斩</button>
+    <button type="button" data-mode="reverse" aria-pressed="false">返斩</button>
+    <button type="button" data-mode="chop" aria-pressed="false">重劈</button>
+    <button type="button" data-mode="charge" aria-pressed="false">蓄力与剑气</button>
+  </nav>
+  <section class="stage" aria-labelledby="clip-title">
+    <header class="stage-head">
+      <h2 id="clip-title">地面平 A · 三段连播</h2>
+      <div class="legend"><span class="near">近侧</span><span class="far">远侧</span><span class="blade">长剑</span></div>
+    </header>
+    <canvas id="rig" role="img" aria-label="侧身长剑动作骨架，向左进攻。用时间轴和下方动作按钮逐帧检查。"></canvas>
+    <div class="stage-foot">
+      <strong id="pose-label"></strong>
+      <span id="counter"></span>
+    </div>
+    <div class="transport">
+      <div id="phase-track" class="phase-track" aria-label="动作阶段"></div>
+      <input id="seek" type="range" min="0" step="1" value="0" aria-label="预览帧，拖动会暂停">
+      <div class="controls">
+        <button id="play" type="button">暂停</button>
+        <button id="prev" type="button" aria-label="上一帧">← 上一帧</button>
+        <button id="next" type="button" aria-label="下一帧">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input id="effects" type="checkbox" checked>显示特效</label>
+        <label><input id="pose-only" type="checkbox">只看关键姿势</label>
+      </div>
+      <div id="tiers" class="tiers" hidden aria-label="选择蓄力档位">
+        <button type="button" data-tier="0" aria-pressed="false">一档 · 0.5 秒</button>
+        <button type="button" data-tier="1" aria-pressed="false">二档 · 1.0 秒</button>
+        <button type="button" data-tier="2" aria-pressed="true">三档 · 1.5 秒</button>
+      </div>
+      <div id="marker-list" class="marker-list" aria-label="跳转关键姿势"></div>
+    </div>
+  </section>
+  <p id="hint" class="hint">细圆标记当前接地脚。时间轴使用 60 Hz 参考帧，动作交接关键点可单独选看。</p>
+</main>
+<script id="rig-data" type="application/json">
+{
+  "schema": "inkblade/ground-weapon-rig/1",
+  "status": "approved",
+  "reviewDate": "2026-11-30",
+  "tickRate": 60,
+  "basis": "以世界单位记录。向前在屏幕上向左，上为正，地面为 0。每个动作的脚坐标相对连段起点，保留根位移与接地轨迹。髋、手和刀是控制量，预览用双骨 IK 求肘膝。持剑手为近手。",
+  "fields": {
+    "body": ["rootForward", "hipUp", "torsoLeanForward", "shoulderTwist"],
+    "feet": ["nearForward", "nearLift", "farForward", "farLift"],
+    "hands": ["nearForwardFromShoulder", "nearUpFromShoulder", "farForwardFromShoulder", "farUpFromShoulder"],
+    "blade": ["yawDegrees", "pitchDegrees"]
+  },
+  "rig": {
+    "torso": 0.53, "headOffset": 0.235, "headRadius": 0.111,
+    "thigh": 0.55, "shin": 0.54, "ankleHeight": 0.075,
+    "upperArm": 0.30, "forearm": 0.28, "bladeLength": 0.92
+  },
+  "normal": [
+    {
+      "label": "一段 · 横斩", "id": "slash",
+      "phases": [5, 3, 10],
+      "keys": [
+        {"t":0,  "label":"持剑准备", "body":[0,1.075,0.06,0.02],     "feet":[0.28,0,-0.30,0],       "hands":[0.28,-0.28,0.02,-0.34],  "blade":[8,18]},
+        {"t":3,  "label":"回身引剑", "body":[-0.04,1.035,-0.01,-0.10],"feet":[0.28,0,-0.30,0],       "hands":[-0.23,-0.20,0.25,-0.19], "blade":[-158,9]},
+        {"t":5,  "label":"跨步出剑", "body":[0.01,1.015,0.10,-0.05],  "feet":[0.42,0.08,-0.30,0],    "hands":[0.08,-0.20,0.22,-0.21],  "blade":[-90,8]},
+        {"t":7,  "label":"横斩越过身前", "body":[0.17,1.025,0.19,0.12],"feet":[0.60,0,-0.30,0],      "hands":[0.46,-0.13,0.01,-0.31],  "blade":[8,2]},
+        {"t":10, "label":"止剑卸力", "body":[0.24,1.015,0.17,0.10],   "feet":[0.60,0,-0.30,0],       "hands":[0.26,-0.22,-0.15,-0.30], "blade":[71,-13]},
+        {"t":14, "label":"后脚跟进", "body":[0.20,1.035,0.12,0.08],   "feet":[0.60,0,-0.22,0.07],    "hands":[0.20,-0.22,-0.04,-0.31], "blade":[74,-14]},
+        {"t":18, "label":"转腰接返斩", "body":[0.16,1.055,0.09,0.06], "feet":[0.60,0,-0.16,0],       "hands":[0.15,-0.23,0.05,-0.32],  "blade":[76,-16]}
+      ]
+    },
+    {
+      "label": "二段 · 返斩", "id": "reverse",
+      "phases": [5, 3, 8],
+      "timing": "活跃与后摇拆分为预览取值。",
+      "keys": [
+        {"t":0,  "label":"接横斩余势", "body":[0.16,1.055,0.09,0.06], "feet":[0.60,0,-0.16,0],       "hands":[0.15,-0.23,0.05,-0.32],  "blade":[76,-16]},
+        {"t":3,  "label":"扣腕回带", "body":[0.14,1.03,0.03,0.12],    "feet":[0.60,0,-0.16,0],       "hands":[-0.10,-0.24,0.21,-0.24], "blade":[139,-24]},
+        {"t":5,  "label":"反向发力", "body":[0.22,1.045,0.09,0.03],   "feet":[0.60,0,-0.02,0.08],    "hands":[0.14,-0.22,0.17,-0.23],  "blade":[99,-14]},
+        {"t":7,  "label":"回斩挑起", "body":[0.28,1.065,0.15,-0.09],  "feet":[0.60,0,0.11,0.02],     "hands":[0.46,-0.15,0.02,-0.30],  "blade":[-2,13]},
+        {"t":10, "label":"顺势提剑", "body":[0.30,1.065,0.10,-0.07],  "feet":[0.60,0,0.11,0],        "hands":[0.24,0.06,0.08,-0.22],   "blade":[-57,39]},
+        {"t":16, "label":"衔接上举", "body":[0.30,1.07,0.05,-0.03],  "feet":[0.60,0,0.11,0],        "hands":[0.10,0.14,0.12,-0.18],   "blade":[-54,57]}
+      ]
+    },
+    {
+      "label": "三段 · 重劈", "id": "chop",
+      "phases": [8, 4, 12],
+      "keys": [
+        {"t":0,  "label":"接返斩提剑", "body":[0.30,1.07,0.05,-0.03],  "feet":[0.60,0,0.11,0],      "hands":[0.10,0.14,0.12,-0.18], "blade":[-54,57]},
+        {"t":4,  "label":"抬剑蓄势", "body":[0.26,1.08,-0.10,-0.04],  "feet":[0.60,0,0.11,0],      "hands":[-0.11,0.31,0.22,0.02],"blade":[-9,111]},
+        {"t":8,  "label":"踏步下劈", "body":[0.35,1.05,0.05,0.04],    "feet":[0.73,0.10,0.11,0],   "hands":[0.11,0.35,0.26,0.01], "blade":[-6,78]},
+        {"t":10, "label":"重心下压", "body":[0.48,0.985,0.23,0.09],   "feet":[0.84,0,0.11,0],      "hands":[0.43,-0.20,0.18,-0.15],"blade":[0,-20]},
+        {"t":13, "label":"刹住下劈", "body":[0.50,0.965,0.24,0.08],   "feet":[0.84,0,0.11,0],      "hands":[0.30,-0.36,0.02,-0.32],"blade":[11,-42]},
+        {"t":18, "label":"收剑回身", "body":[0.48,1.00,0.19,0.04],    "feet":[0.84,0,0.11,0],      "hands":[0.23,-0.32,-0.04,-0.35],"blade":[13,-18]},
+        {"t":21, "label":"跟步回稳", "body":[0.51,1.045,0.12,0.03],   "feet":[0.84,0,0.18,0.05],     "hands":[0.25,-0.30,-0.01,-0.34],"blade":[10,2]},
+        {"t":24, "label":"收势站定", "body":[0.53,1.075,0.06,0.02],   "feet":[0.84,0,0.24,0],      "hands":[0.28,-0.28,0.02,-0.34],"blade":[8,18]}
+      ]
+    }
+  ],
+  "charge": {
+    "label": "长剑蓄力 · 剑气释放",
+    "tiers": [
+      {"threshold":30,"reach":2.10,"beamHeight":0.37,"travel":20,"label":"一档"},
+      {"threshold":60,"reach":3.15,"beamHeight":0.56,"travel":24,"label":"二档"},
+      {"threshold":90,"reach":4.70,"beamHeight":0.86,"travel":28,"label":"三档"}
+    ],
+    "hold": {
+      "settle": 12,
+      "keys": [
+        {"t":0,  "label":"开始按住", "body":[0,1.075,0.06,0.02],     "feet":[0.28,0,-0.30,0], "hands":[0.28,-0.28,0.02,-0.34],  "blade":[8,18]},
+        {"t":7,  "label":"落髋敛剑", "body":[-0.03,1.035,0.05,-0.05],"feet":[0.28,0,-0.30,0], "hands":[0.00,-0.28,0.23,-0.28],  "blade":[-22,22]},
+        {"t":12, "label":"蓄力站姿", "body":[-0.07,0.995,0.11,-0.09],"feet":[0.28,0,-0.30,0], "hands":[-0.12,-0.31,0.23,-0.23], "blade":[-33,28]}
+      ]
+    },
+    "release": {
+      "emit": 7, "duration": 24,
+      "keys": [
+        {"t":0,  "label":"松手出剑", "body":[-0.07,0.995,0.11,-0.09], "feet":[0.28,0,-0.30,0],    "hands":[-0.12,-0.31,0.23,-0.23],"blade":[-33,28]},
+        {"t":3,  "label":"引剑提肩", "body":[-0.04,1.01,0.10,-0.11],  "feet":[0.32,0.03,-0.30,0], "hands":[0.02,0.20,0.21,-0.16], "blade":[-14,94]},
+        {"t":7,  "label":"挥出剑气", "body":[0.18,1.00,0.22,0.10],    "feet":[0.62,0,-0.30,0],    "hands":[0.44,-0.15,0.01,-0.32],"blade":[0,2]},
+        {"t":10, "label":"剑气离刃", "body":[0.23,0.995,0.20,0.09],   "feet":[0.62,0,-0.30,0],    "hands":[0.33,-0.22,-0.11,-0.33],"blade":[35,-25]},
+        {"t":16, "label":"收剑回稳", "body":[0.19,1.035,0.12,0.04],   "feet":[0.62,0,-0.25,0.035],"hands":[0.24,-0.31,-0.02,-0.34],"blade":[18,-14]},
+        {"t":24, "label":"收势站定", "body":[0.22,1.075,0.06,0.02],   "feet":[0.62,0,-0.15,0],    "hands":[0.28,-0.28,0.02,-0.34],"blade":[8,18]}
+      ]
+    }
+  },
+  "notes": [
+    "关键姿势是源数据；首尾衔接点用于插值，并保留为拼接参考，不要求独立占一张成品 PNG。",
+    "平 A 一段沿用 D-02 的 5／3／10 帧。二段活跃与后摇拆分，以及蓄力释放的演示时长只用于审阅。",
+    "剑气 reach、travel、beamHeight 只驱动画面。战斗距离、命中、护甲和击飞以游戏规则为准。"
+  ]
+}
+</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("rig-data").textContent);
+const canvas = document.getElementById("rig");
+const ctx = canvas.getContext("2d");
+const byId = id => document.getElementById(id);
+const palette = { body:"#344945", near:"#b77a21", far:"#b76187", blade:"#178597", tip:"#6ab8be", floor:"#d5dfd8" };
+const radians = degrees => degrees * Math.PI / 180;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const mix = (a, b, fraction) => a + (b - a) * fraction;
+const keyAt = (keys, frame) => keys.findLast(key => key.t <= frame) ?? keys[0];
+const last = array => array[array.length - 1];
+
+function tangent(before, after) {
+  return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+}
+
+function sample(keys, frame, stepped = false) {
+  const from = keyAt(keys, frame);
+  const index = keys.indexOf(from);
+  const to = keys[index + 1];
+  if (stepped || !to) return from;
+  const previous = keys[index - 1];
+  const next = keys[index + 2];
+  const duration = to.t - from.t;
+  const u = clamp((frame - from.t) / duration, 0, 1);
+  const u2 = u * u;
+  const u3 = u2 * u;
+  const blend = field => from[field].map((a, axis) => {
+    const b = to[field][axis];
+    const slope = (b - a) / duration;
+    const startSpeed = previous ? tangent((a - previous[field][axis]) / (from.t - previous.t), slope) : 0;
+    const endSpeed = next ? tangent(slope, (next[field][axis] - b) / (next.t - to.t)) : 0;
+    return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * duration * startSpeed +
+      (-2 * u3 + 3 * u2) * b + (u3 - u2) * duration * endSpeed;
+  });
+  return { label:from.label, body:blend("body"), feet:blend("feet"), hands:blend("hands"), blade:blend("blade") };
+}
+
+function hinge(start, end, upper, lower, direction) {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const span = clamp(Math.hypot(dx, dy), Math.abs(upper - lower) + 0.001, upper + lower - 0.001);
+  const angle = Math.atan2(dy, dx);
+  const turn = Math.acos(clamp((upper ** 2 + span ** 2 - lower ** 2) / (2 * upper * span), -1, 1));
+  return [
+    start[0] + upper * Math.cos(angle + direction * turn),
+    start[1] + upper * Math.sin(angle + direction * turn)
+  ];
+}
+
+function skeleton(mark) {
+  const rig = data.rig;
+  const [root, hipY, lean, twist] = mark.body;
+  const hip = [root, hipY];
+  const shoulder = [root + lean, hipY + Math.sqrt(rig.torso ** 2 - lean ** 2)];
+  const head = [shoulder[0] + lean * 0.40 + 0.035, shoulder[1] + rig.headOffset];
+  const limb = (offset, side) => {
+    const ankle = [mark.feet[offset], mark.feet[offset + 1] + rig.ankleHeight];
+    const upper = [shoulder[0] + twist * side, shoulder[1] + side * 0.018];
+    const wrist = [upper[0] + mark.hands[offset], upper[1] + mark.hands[offset + 1]];
+    return {
+      ankle, upper, wrist,
+      knee: hinge(hip, ankle, rig.thigh, rig.shin, 1),
+      elbow: hinge(upper, wrist, rig.upperArm, rig.forearm, side === 1 ? -1 : 1),
+      heel: [ankle[0] - 0.065, mark.feet[offset + 1]],
+      toe: [ankle[0] + 0.125, mark.feet[offset + 1]],
+      grounded: mark.feet[offset + 1] <= 0.001
+    };
+  };
+  const near = limb(0, 1), far = limb(2, -1);
+  const yaw = radians(mark.blade[0]), pitch = radians(mark.blade[1]);
+  const depth = Math.sin(yaw) * Math.cos(pitch);
+  const direction = [
+    Math.cos(yaw) * Math.cos(pitch) - 0.13 * depth,
+    Math.sin(pitch) + 0.14 * depth
+  ];
+  const onBlade = length => near.wrist.map((point, index) => point + direction[index] * length);
+  return {
+    hip, shoulder, head, near, far, depth,
+    guard: onBlade(0.10), gripEnd: onBlade(-0.12), tip: onBlade(rig.bladeLength),
+    vector: direction
+  };
+}
+
+const controls = {
+  seek: byId("seek"), play: byId("play"), speed: byId("speed"), effects: byId("effects"), stepped: byId("pose-only")
+};
+let mode = "combo", tierIndex = 2, frame = 0, previousTime = null;
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let sequence, phases, markers, total;
+let viewport;
+
+function buildSequence() {
+  const charge = data.charge;
+  if (mode === "charge") {
+    const tier = charge.tiers[tierIndex];
+    total = tier.threshold + Math.max(charge.release.duration, charge.release.emit + tier.travel);
+    sequence = [
+      { start:0, end:tier.threshold, keys:charge.hold.keys, label:"按住蓄力" },
+      { start:tier.threshold, end:total, keys:charge.release.keys, label:"松手释放" }
+    ];
+    phases = charge.tiers.slice(0, tierIndex + 1).map((item, index) => ({
+      label:"蓄至" + item.label, type:"active", end:item.threshold, start:index ? charge.tiers[index - 1].threshold : 0
+    }));
+    phases.push(
+      { label:"挥剑", type:"startup", start:tier.threshold, end:tier.threshold + charge.release.emit },
+      { label:"剑气飞行", type:"emit", start:tier.threshold + charge.release.emit, end:total }
+    );
+  } else {
+    const actions = mode === "combo" ? data.normal : data.normal.filter(clip => clip.id === mode);
+    phases = [];
+    total = 0;
+    sequence = actions.map(clip => {
+      const start = total;
+      clip.phases.forEach((duration, index) => {
+        phases.push({
+          label:["起手", "活跃", "后摇"][index], type:["startup", "active", "recovery"][index],
+          start:total, end:total + duration
+        });
+        total += duration;
+      });
+      return { start, end:total, ...clip };
+    });
+  }
+  markers = sequence.flatMap((clip, index) => {
+    const keys = index < sequence.length - 1 ? clip.keys.filter(key => key.t < clip.end - clip.start) : clip.keys;
+    return keys.map(key => ({ label:key.label, time:clip.start + key.t }));
+  });
+  if (mode === "charge") {
+    for (const item of data.charge.tiers.slice(0, tierIndex + 1)) {
+      const label = item.label + "达成";
+      const marker = markers.find(itemMarker => itemMarker.time === item.threshold);
+      if (marker) marker.label = label + "／" + marker.label;
+      else markers.push({ label, time:item.threshold });
+    }
+    markers.sort((a, b) => a.time - b.time);
+  }
+  byId("clip-title").textContent = mode === "charge" ? data.charge.label :
+    (mode === "combo" ? "地面平 A · 三段连播" : sequence[0].label);
+  byId("tiers").hidden = mode !== "charge";
+  byId("hint").textContent = mode === "charge"
+    ? "特效随蓄力档位累积，松手后从剑尖发出。剑气大小和飞行距离是画面示意。"
+    : "细圆标记接地脚。每次播完会略停，再从起点重播。活跃阶段的蓝线展示剑尖轨迹。";
+  controls.seek.max = total;
+  byId("phase-track").replaceChildren(...phases.map(phase => {
+    const bar = document.createElement("span");
+    bar.className = phase.type;
+    bar.textContent = phase.label;
+    bar.style.flexGrow = phase.end - phase.start;
+    bar.style.flexBasis = "0";
+    bar.title = phase.label + " " + (phase.end - phase.start) + " 帧";
+    return bar;
+  }));
+  byId("marker-list").replaceChildren(...markers.map(marker => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = marker.label;
+    button.addEventListener("click", () => seek(marker.time));
+    return button;
+  }));
+}
+
+function fit() {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const scale = mode === "charge" ? Math.min((height - 48) / 2.92, (width - 34) / 6.0) :
+    Math.min((height - 48) / 2.92, (width - 34) / 3.7);
+  viewport = { width, height, scale, ground:height - 33, origin:mode === "charge" ? width - 22 - scale : width * 0.59 };
+}
+
+function point([forward, up]) {
+  return [viewport.origin - forward * viewport.scale, viewport.ground - up * viewport.scale];
+}
+
+function path(points, color, width) {
+  ctx.beginPath();
+  points.forEach((joint, index) => {
+    const [x, y] = point(joint);
+    if (index) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  });
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+function dot(joint, radius, border, fill) {
+  const [x, y] = point(joint);
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (border) { ctx.strokeStyle = border; ctx.lineWidth = 1.7; ctx.stroke(); }
+}
+
+function drawGround() {
+  const { width, height, ground, origin, scale } = viewport;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#f5f8f3";
+  ctx.fillRect(0, ground, width, height - ground);
+  ctx.fillStyle = palette.floor;
+  ctx.fillRect(0, ground, width, 1);
+  for (let x = origin % (scale / 2); x < width; x += scale / 2) {
+    ctx.fillRect(x, ground + 2, 1, 6);
+  }
+  ctx.fillStyle = "#527269";
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillText("← 进攻方向", 14, height - 11);
+}
+
+function drawLimb(limb, color, width) {
+  path([limb.upper, limb.elbow, limb.wrist], color, width);
+  dot(limb.elbow, 3.5, color, "#fcfdfa");
+  dot(limb.wrist, 3.2, color, color);
+}
+
+function drawLeg(hip, limb, color, width) {
+  path([hip, limb.knee, limb.ankle, limb.toe, limb.heel, limb.ankle], color, width);
+  dot(limb.knee, 3.7, color, "#fcfdfa");
+  if (limb.grounded) dot(limb.toe, 5, color, null);
+}
+
+function drawSword(pose) {
+  const { guard, gripEnd, tip, vector } = pose;
+  path([gripEnd, guard], palette.body, 4.5);
+  const normalSize = 0.06 / Math.max(0.3, Math.hypot(...vector));
+  const cross = [-vector[1] * normalSize, vector[0] * normalSize];
+  path([
+    guard.map((value, index) => value + cross[index]),
+    guard.map((value, index) => value - cross[index])
+  ], palette.blade, 3);
+  path([guard, tip], palette.blade, 4.5);
+  path([guard, tip], "#a6dce0", 1.4);
+  dot(tip, 2, null, palette.tip);
+}
+
+function normalTrail(clip, local) {
+  const [startup, active] = clip.phases;
+  if (local < startup || local > startup + active + 4) return;
+  const points = [];
+  const end = Math.min(local, startup + active + 1);
+  for (let time = Math.max(startup - 1, end - 3.5); time <= end; time += 0.5) {
+    points.push(skeleton(sample(clip.keys, time)).tip);
+  }
+  if (points.length < 2) return;
+  ctx.save();
+  ctx.globalAlpha = clamp(1 - (local - startup - active) / 4, 0.03, 0.76);
+  path(points, "#8cd3d4", 10);
+  path(points, "#298993", 1.5);
+  ctx.restore();
+}
+
+function chargeGlow(pose, time, threshold) {
+  const level = data.charge.tiers.filter(tier => tier.threshold <= time).length;
+  const strength = clamp(time / threshold, 0, 1);
+  const mostRecent = data.charge.tiers.filter(tier => tier.threshold <= time).at(-1);
+  if (mostRecent && time - mostRecent.threshold < 10) {
+    const pulse = (time - mostRecent.threshold) / 10;
+    ctx.save();
+    ctx.globalAlpha = 0.72 * (1 - pulse);
+    dot(pose.tip, 6 + pulse * 19, "#3daab1", null);
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.globalAlpha = Math.min(0.75, 0.2 + strength * 0.43);
+  path([pose.guard, pose.tip], "#70cdd3", 5 + level * 3 + 2 * Math.sin(time * 0.37));
+  ctx.restore();
+  for (let index = 0; index < 5 + level * 3; index++) {
+    const flow = ((index * 0.197 + time * 0.036) % 1 + 1) % 1;
+    const angle = index * 2.399 + time * 0.072;
+    const radius = mix(0.26 + 0.028 * level, 0.016, flow);
+    const [targetX, targetY] = pose.guard.map((value, axis) => mix(value, pose.tip[axis], 0.55 + 0.3 * Math.sin(index)));
+    dot([targetX + Math.cos(angle) * radius, targetY + Math.sin(angle) * radius], 1.5 + strength, null,
+      index % 2 ? "#3199a4" : "#83d1d6");
+  }
+}
+
+function projectile(local, tier, release) {
+  const elapsed = local - release.emit;
+  if (elapsed < 0 || elapsed >= tier.travel) return;
+  const start = skeleton(sample(release.keys, release.emit)).tip;
+  const flight = elapsed / tier.travel;
+  const forward = start[0] + (tier.reach - start[0]) * (1 - (1 - flight) ** 1.35);
+  const up = start[1] - 0.18 * flight;
+  const halfHeight = tier.beamHeight * mix(0.38, 0.67, flight);
+  const width = halfHeight * 0.7;
+  const shape = [
+    [forward - width, up - halfHeight],
+    [forward, up - halfHeight * 0.56],
+    [forward + width * 0.48, up],
+    [forward, up + halfHeight * 0.56],
+    [forward - width, up + halfHeight]
+  ];
+  ctx.save();
+  ctx.globalAlpha = clamp((1 - flight) * 2.6, 0, 0.91);
+  path(shape, "#93dde2", 13);
+  path(shape, "#35a2ae", 5);
+  path(shape, "#e1fcff", 1.4);
+  for (let index = 0; index < 4; index++) {
+    const shift = (index + 1) * width * 0.27;
+    const track = 0.66 - index * 0.34;
+    path([[forward - width - shift * 0.5, up + halfHeight * track],
+      [forward - width - shift * 2.4, up + halfHeight * track]], "#83cbd3", 1.7);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  if (!viewport) return;
+  const time = clamp(frame, 0, total);
+  const clip = sequence.find(item => time < item.end) ?? last(sequence);
+  const local = time - clip.start;
+  const tier = data.charge.tiers[tierIndex];
+  const stepped = controls.stepped.checked;
+  const mark = sample(clip.keys, local, stepped);
+  const pose = skeleton(mark);
+  drawGround();
+  if (controls.effects.checked) {
+    if (mode !== "charge") normalTrail(clip, local);
+    else if (clip === sequence[1]) projectile(local, tier, data.charge.release);
+  }
+  drawLeg(pose.hip, pose.far, palette.far, 2.4);
+  path([pose.shoulder, pose.far.upper], palette.far, 2.4);
+  drawLimb(pose.far, palette.far, 2.4);
+  path([pose.hip, pose.shoulder, pose.head], palette.body, 4.5);
+  dot(pose.head, data.rig.headRadius * viewport.scale, palette.body, "#fcfdfa");
+  const face = [pose.head[0] + data.rig.headRadius, pose.head[1]];
+  path([face, [face[0] + 0.114, face[1] - 0.02]], palette.body, 3);
+  dot(pose.hip, 5, palette.body, "#fcfdfa");
+  drawLeg(pose.hip, pose.near, palette.near, 3.6);
+  if (controls.effects.checked && mode === "charge" && (clip === sequence[0] || local < data.charge.release.emit)) {
+    const chargeTime = clip === sequence[0] ? local : tier.threshold + local;
+    chargeGlow(pose, chargeTime, tier.threshold);
+  }
+  if (pose.depth > 0.4) drawSword(pose);
+  path([pose.shoulder, pose.near.upper], palette.near, 3.6);
+  drawLimb(pose.near, palette.near, 3.6);
+  if (pose.depth <= 0.4) drawSword(pose);
+
+  const phase = phases.find(item => time < item.end) ?? last(phases);
+  const exact = markers.find(marker => marker.time === time);
+  const displayedLabel = exact?.label ?? mark.label;
+  byId("pose-label").textContent = (mode === "combo" ? clip.label + " · " : "") + displayedLabel;
+  byId("counter").textContent = Math.floor(time) + " / " + total + " 帧 · " +
+    (time / data.tickRate).toFixed(2) + " 秒 · " + phase.label;
+  controls.seek.value = Math.floor(time);
+  controls.seek.setAttribute("aria-valuetext", byId("counter").textContent);
+  Array.from(byId("phase-track").children).forEach((bar, index) => bar.classList.toggle("current", phase === phases[index]));
+  const selected = markers.findLastIndex(marker => marker.time <= time);
+  Array.from(byId("marker-list").children).forEach((button, index) => {
+    button.setAttribute("aria-current", String(index === selected));
+  });
+}
+
+function setPlaying(value) {
+  playing = value;
+  previousTime = null;
+  controls.play.textContent = playing ? "暂停" : "播放";
+}
+function seek(time) {
+  frame = clamp(time, 0, total);
+  setPlaying(false);
+  draw();
+}
+function change() {
+  frame = 0;
+  previousTime = null;
+  buildSequence();
+  fit();
+  draw();
+}
+function animate(time) {
+  if (playing) {
+    if (previousTime !== null) {
+      frame += Math.min(90, time - previousTime) * data.tickRate / 1000 * Number(controls.speed.value);
+      if (frame >= total + 12) frame = 0;
+    }
+    previousTime = time;
+    draw();
+  }
+  requestAnimationFrame(animate);
+}
+
+for (const button of document.querySelectorAll("[data-mode]")) {
+  button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    change();
+  });
+}
+for (const button of document.querySelectorAll("[data-tier]")) {
+  button.addEventListener("click", () => {
+    tierIndex = Number(button.dataset.tier);
+    document.querySelectorAll("[data-tier]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    change();
+  });
+}
+controls.seek.addEventListener("input", () => seek(Number(controls.seek.value)));
+controls.play.addEventListener("click", () => {
+  if (!playing && frame >= total) frame = 0;
+  setPlaying(!playing);
+  draw();
+});
+byId("prev").addEventListener("click", () => seek(Math.ceil(frame) - 1));
+byId("next").addEventListener("click", () => seek(Math.floor(frame) + 1));
+controls.effects.addEventListener("change", draw);
+controls.stepped.addEventListener("change", draw);
+new ResizeObserver(() => { fit(); draw(); }).observe(canvas);
+setPlaying(playing);
+change();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+墨刃 P2-03 开工前轻量复测｜2026-12-09
+macOS 14.6 arm64，Unity 2022.3.62f3c1 随附 MonoBleedingEdge（mcs / mono）
+
+从主工程编译 Assets/Scripts/Combat 下的全部 C# 源文件。使用临时断言程序调用真实的 ArenaDodge、ArenaAttackSegment、TrainingTarget 和 LongswordSwordQi，按逻辑帧推进；未启动 Unity Editor，输入、场景显示与表现沿用当天独立的 Play Mode 验收记录（2026-12-09-p2-03.txt）。
+
+同一段攻击对照闪避第 7 与第 8 帧，验证免伤后仍可在无敌结束时命中，命中后去重。分别检查振刀第 2、3、12、13 帧，以及平 A 与振刀的交互。护甲会保留蓄力动作，实际扣血仍有伤害数值。振刀触发的受击结果会消耗当前攻击且伤害为零。验证生命到零、倒地保护、重置、击退和 24 帧击飞轨迹。临时 C# 程序和可执行文件在测试进程退出时删除。
+
+PASS behind / range / depth / height / arena exclusion; same swing evaded at dodge 7, hit at 8, deduped
+PASS charged parry frames 2/3/12/13, automatic counter state, normal interrupts parry, parried qi stops
+PASS armor contact carries actual damage, unarmored contact staggers, lethal clamps, reset restores cap
+PASS charged hit interrupts normal; push 0.75, peak 0.90, landing after 24 ticks
+P203_SMOKE_PASS 40 assertions
+

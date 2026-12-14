@@ -1,0 +1,80 @@
+P1-01 竹林练习场验证
+2026-11-23 · InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) · Input System 1.14.2 · macOS 14.6 arm64 · Apple M1 Metal
+
+纯 C# 单独验证
+使用编辑器随附的 mcs 与 Mono 6.13.0，引用 System.Numerics，编译规则程序集和临时命令行验证程序。
+P1-01 PASS right and right-facing
+P1-01 PASS left and left-facing
+P1-01 PASS back and retained facing
+P1-01 PASS forward, release and retained facing
+P1-01 PASS diagonal speed is normalized
+P1-01 PASS right and front edges
+P1-01 PASS left and back edges
+P1-01 PASS same elapsed time moves the same distance at different update intervals
+P1-01 PASS spawn clamps to the arena
+
+干净副本 Unity Play Mode
+通过 Entry 进入 Practice。临时验证代码注入键盘事件，读取角色坐标和镜像状态，并用 Metal 帧的像素比较前后遮挡。
+P1-01 PASS Entry loaded Practice.
+P1-01 PASS Orthographic 1280 x 720 composition is active.
+P1-01 PASS Player, depth reference and practice loadout all resolve.
+P1-01 PASS D moves right and shows right-facing art.
+P1-01 PASS A moves left and shows left-facing art.
+P1-01 PASS W moves back and preserves direction.
+P1-01 PASS S moves forward and preserves direction.
+P1-01 PASS Releasing WASD stops at the same point and preserves direction.
+P1-01 PASS W+D moves diagonally at the same ground speed.
+P1-01 PASS Holding D clamps to the right edge.
+P1-01 PASS Holding A clamps to the left edge.
+P1-01 PASS Holding W clamps to the back edge.
+P1-01 PASS Holding S clamps to the front edge.
+P1-01 PASS Pixels match the expected behind ordering at ground Y=-1.90.
+P1-01 PASS Pixels match the expected in front of ordering at ground Y=-2.30.
+P1-01 PASS Metal renders sprite overlap correctly on both sides of the reference footing.
+P1-01 verification result (0).
+
+macOS 独立包构建
+临时副本以 StandaloneOSX 生成验证包。可执行文件包含 arm64 与 x86_64。
+Build Finished, Result: Success.
+
+macOS 独立应用验证
+测试副本设置了 Run In Background，以便从命令行启动时在焦点切换期间继续执行。正式工程的 Player Settings 保持原设置。
+验证代码切换实际客户区，检查可玩边界的投影位置和左上角 HUD 字形像素，再读回包含 HUD 的整帧。试验按键为模拟输入。
+P1-01 PASS Entry loaded Practice.
+P1-01 PASS Orthographic 1280 x 720 composition is active.
+P1-01 PASS Player, depth reference and practice loadout all resolve.
+P1-01 PASS D moves right and shows right-facing art.
+P1-01 PASS A moves left and shows left-facing art.
+P1-01 PASS W moves back and preserves direction.
+P1-01 PASS S moves forward and preserves direction.
+P1-01 PASS Releasing WASD stops at the same point and preserves direction.
+P1-01 PASS W+D moves diagonally at the same ground speed.
+P1-01 PASS Holding D clamps to the right edge.
+P1-01 PASS Holding A clamps to the left edge.
+P1-01 PASS Holding W clamps to the back edge.
+P1-01 PASS Holding S clamps to the front edge.
+P1-01 PASS Pixels match the expected behind ordering at ground Y=-1.90.
+P1-01 PASS Pixels match the expected in front of ordering at ground Y=-2.30.
+P1-01 PASS Metal renders sprite overlap correctly on both sides of the reference footing.
+P1-01 PASS Requested client area 1280x720, actual 1280x720.
+P1-01 PASS All arena edges are visible in the 1280x720 client area.
+P1-01 PASS Movement HUD glyphs were drawn inside the 1280x720 viewport (498 pixels).
+P1-01 PASS Requested client area 960x720, actual 960x720.
+P1-01 PASS All arena edges are visible in the 960x720 client area.
+P1-01 PASS Movement HUD glyphs were drawn inside the 960x720 viewport (281 pixels).
+P1-01 PASS Requested client area 1200x500, actual 1200x500.
+P1-01 PASS All arena edges are visible in the 1200x500 client area.
+P1-01 PASS Movement HUD glyphs were drawn inside the 1200x500 viewport (216 pixels).
+P1-01 verification result (0).
+
+截图文件
+2026-11-23-p1-01-1280x720.png
+2026-11-23-p1-01-960x720.png
+2026-11-23-p1-01-1200x500.png
+
+配置对照
+1280×720 参考像素以 (640, 360) 为原点，100px 对应 1 世界单位，Unity Y 向上。
+旧版 ArenaLeft/Right/Top/Bottom 为 88/1192/530/650，换算为 X [-5.52, 5.52]、Y [-2.90, -1.70]。
+旧版 Characters 中凌霜速度 260px/s，由 updateFighter 随输入和时间步结算。默认速度换算为 2.60 世界单位/秒。
+素心参考位置 Y=-2.10，画面距底边 150px。截图 960×720 中凌霜位于远侧，1200×500 中凌霜位于近侧。
+素心 PNG 与旧版归档逐字节一致。已核对场景 GUID、角色和武器资产引用、D-01 场景、输入动作表、发布列表、包与基线文档。

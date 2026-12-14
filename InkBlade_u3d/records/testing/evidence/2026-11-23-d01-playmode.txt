@@ -1,0 +1,24 @@
+D-01 精灵导入实验
+2026-11-23 · Unity 2022.3.62f3c1 (1623fc0bbb97) · macOS 14.6 arm64 · Apple M1 Metal
+
+将主工程 Assets、Packages 和 ProjectSettings 复制到无 Library 的临时目录，用临时编辑器脚本进入 SpriteImportLab 的 Play Mode。
+在同一角色坐标 (-1.25, -2.92, 0) 和 1280×720 正交镜头下，用同一张角色纹理分别渲染临时 Center 精灵和场景的 Custom 精灵。
+同时核对背景遮挡：把凌霜排到背景后方时，帧像素与禁用凌霜 SpriteRenderer 的画面一致。
+
+D01 PASS D-01 entered Play Mode.
+D01 PASS A graphics device is available.
+D01 PASS Main camera is orthographic.
+D01 PASS All sprite references resolve.
+D01 PASS Both stage slices use the same imported PNG.
+D01 PASS Stage slices cover the source image without gaps.
+D01 PASS Background, character and foreground sort in that order.
+D01 PASS Imported character pivot is (381, 74) pixels from the lower-left at 256 PPU.
+D01 PASS Character pivot frame includes a visible character.
+D01 PASS Center and foot pivots render differently at the same world position.
+D01 PASS The backdrop occludes the character when it sorts behind it.
+D01 PASS rendered both 1280x720 frames on Metal (Apple M1).
+
+源素材与 Unity 副本的 SHA-256 一致。
+BambooMoon.png  b1088ef9fce8759159c69ed531d4fb1a77fb5e64b2aaa8b8a5612421aedcc8b1
+LingshuangIdle.png  137ef61e0e5e6e70367ae9c0bd8c7e672c296a98bb03579e73e62c9a1cfe00bc
+核对实验场景引用以及 Entry、Practice 和发布场景列表。

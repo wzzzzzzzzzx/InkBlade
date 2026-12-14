@@ -1,0 +1,26 @@
+墨刃 P2-04 战斗数据与能量｜2026-12-09
+InkBlade 0.1.0 / Unity 2022.3.62f3c1 (1623fc0bbb97) / Input System 1.14.2
+macOS 14.6 arm64，Apple M1 Metal，Unity Editor Play Mode
+
+纯 C#｜Unity 随附 mcs/mono
+PASS passive +2 per 60 ticks, exact 99.9667/100 threshold, full action gate, atomic 100 cost, terminal freeze and round reset.
+PASS +8/+5 for direct, armored, counter and lethal damage; evade, parry and zero damage award zero; HP clamp and hit/receive energy cap.
+PASS miss, segment deduplication across active frames and swept projectile award exactly once.
+P204_CORE_PASS 55 assertions
+
+Unity Game 视图｜Entry 进入 Practice；每组重载场景，允许测试键鼠，按固定帧发送相同输入。使用 30、60、120 Hz 渲染时间步，每组运行 360 个固定逻辑帧后验证 100 点大招消耗及回满。这里记录渲染更新次数和逻辑时间步。
+P204_CHECK 30 render Hz, 180 rendered updates / 360 fixed ticks; slash 11-16, combo 30 ticks, charge 30/60, release hit 8, parry 3-12; HP 815/494, combat energy +29/+23 and passive +12 each.
+P204_ULTIMATE 30 render Hz, busy preserves 100; ready activation consumes 100 and rejects repeat.
+P204_REFILL 30 render Hz, lethal 0 HP then reset, assertions 1811.
+P204_CHECK 60 render Hz, 360 rendered updates / 360 fixed ticks; slash 11-16, combo 30 ticks, charge 30/60, release hit 8, parry 3-12; HP 815/494, combat energy +29/+23 and passive +12 each.
+P204_ULTIMATE 60 render Hz, busy preserves 100; ready activation consumes 100 and rejects repeat.
+P204_REFILL 60 render Hz, lethal 0 HP then reset, assertions 1811.
+P204_CHECK 120 render Hz, 720 rendered updates / 360 fixed ticks; slash 11-16, combo 30 ticks, charge 30/60, release hit 8, parry 3-12; HP 815/494, combat energy +29/+23 and passive +12 each.
+P204_ULTIMATE 120 render Hz, busy preserves 100; ready activation consumes 100 and rejects repeat.
+P204_REFILL 120 render Hz, lethal 0 HP then reset, assertions 1811.
+P204_PASS，Unity 退出码 0。
+第 360 逻辑帧每组同比初始基线，凌霜能量 +41，训练靶能量 +35。60 Hz 测试截图取第 354 逻辑帧，显示刚受击时双方的能量。大招成本通过规则入口自测，F/V 动作按 P4 接入。
+
+归档与清理
+主工程纯 C# 重新编译与测试通过。主工程三个脚本与已测副本逐字节一致。
+隔离工程进程已退出，核对 Unity Hub 无该路径，临时目录已删除。

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凌霜 · 剩余战斗动作骨架</title>
+<style>
+  :root { color-scheme:light; color:#213831; background:#edf1ec; font:15px/1.55 system-ui,"PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { max-width:960px; margin:auto; padding:clamp(14px,4vw,36px); }
+  h1 { font-size:clamp(25px,5vw,36px); margin:0 0 .4rem; }
+  p { margin:0 0 .8rem; color:#4c655b; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  nav { margin:14px 0 10px; }
+  button, select { border:1px solid #b4c9bd; border-radius:7px; background:white; color:inherit; padding:6px 9px; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"], #play { color:white; background:#22544a; border-color:#22544a; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #247363; outline-offset:3px; }
+  .card { background:#fff; border:1px solid #c8d8cf; border-radius:12px; overflow:hidden; }
+  canvas { display:block; width:100%; height:auto; background:#fcfdfb; }
+  .controls { padding:14px clamp(10px,3vw,20px); }
+  .status { justify-content:space-between; font-variant-numeric:tabular-nums; }
+  .legend, #clock { color:#4c655b; }
+  .near { color:#995d0e; }
+  .far { color:#a64471; }
+  #seek { width:100%; margin:8px 0 10px; accent-color:#22544a; }
+  #keys { margin:12px 0; }
+  #keys button { font-size:13px; }
+  #keys .render-key { border-color:#279189; background:#e8f4ef; font-weight:650; }
+  #detail { margin:0; }
+  @media(max-width:480px) { button, select { padding-inline:6px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>凌霜 · 剩余战斗动作骨架</h1>
+  <p>5 组动作 · 7 个出图姿势。可先检查动作，再按同一套骨架制作角色透明图。</p>
+  <nav id="modes" class="row" aria-label="选择动作"></nav>
+  <section class="card" aria-label="动态骨架播放器">
+    <canvas id="rig" width="840" height="400" aria-label="朝左的持剑骨架，双色区分近远肢"></canvas>
+    <div class="controls">
+      <div class="row status"><strong id="pose">载入骨架…</strong><span id="clock"></span></div>
+      <input id="seek" type="range" min="0" value="0" step="1" aria-label="逐帧拖动骨架">
+      <div class="row">
+        <button id="play" type="button">播放</button>
+        <button id="back" type="button">← 上一帧</button>
+        <button id="next" type="button">下一帧 →</button>
+        <label>速度 <select id="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label>
+        <label><input id="fx" type="checkbox" checked> 动作提示</label>
+        <label id="target-option" hidden><input id="target" type="checkbox" checked> 训练靶参照</label>
+      </div>
+      <div id="keys" class="row" aria-label="跳到关键姿势"></div>
+      <p class="legend"><span class="near">● 近侧</span>　<span class="far">● 远侧</span>　○ 接地脚　◇ 待渲染成角色图的姿势</p>
+      <p id="detail"></p>
+    </div>
+  </section>
+</main>
+<script src="followups-rig-data.js"></script>
+<script src="followups-rig-preview.js"></script>
+</body>
+</html>
