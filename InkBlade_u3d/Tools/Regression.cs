@@ -92,6 +92,28 @@ static class Regression
         Check(target.Health == 100 && target.Energy == 0 && target.CanReceiveHit, "reset");
     }
 
+    static void SwordQi()
+    {
+        var feet = new Vector2(2, -2);
+        foreach (bool left in new[] { false, true })
+        {
+            var flight = new LongswordSwordQi();
+            flight.Launch(3, feet, left, new CombatStrike(517.5f, StrikeKind.Charged));
+            float direction = left ? -1 : 1;
+            var expected = feet + new Vector2(1.334715f * direction, 1.3595855f);
+            Check(Vector2.Distance(flight.Tip, expected) < .00001f, "world-space launch");
+            var target = new TrainingTarget(1000);
+            var at = feet + new Vector2(3 * direction, 0);
+            var box = CombatBox.Hurtbox(at, 0, .2f, .1f, 1.7f);
+            for (int tick = 0; tick < 28; tick++)
+            {
+                flight.Resolve(null, target, box, .25f, true);
+                flight.Advance();
+            }
+            Check(!flight.IsFlying && flight.HasHit && target.Health == 482.5f, "swept projectile hits once");
+        }
+    }
+
     static void Tap(WeaponInput input)
     {
         input.Handle(CombatButton.AttackPressed);
@@ -156,6 +178,7 @@ static class Regression
     {
         Movement();
         Contact();
+        SwordQi();
         Console.WriteLine("PASS P1/P2 movement, jump, dodge, hit, armor, energy, reset");
         // Tools/check.py sends normal timings followed by air, parry, counter and release.
         var values = new Queue<int>(Array.ConvertAll(args, int.Parse));

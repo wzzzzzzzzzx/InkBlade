@@ -11,7 +11,6 @@ namespace InkBlade
     public sealed class PracticeAttack : MonoBehaviour
     {
         private static readonly float[] ChargeLevelMultipliers = { 1f, 1.2f, 1.5f };
-        private static readonly Vector2 SwordQiReleaseTip = new Vector2((410f - 88f) / 193f, (650f - 322f) / 193f);
 
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private string attackActionId;
@@ -347,11 +346,7 @@ namespace InkBlade
                 fighter.Frame == input.Profile.ChargeRelease.Startup + 1)
             {
                 int tier = input.ReleasedChargeLevel;
-                Vector2 offset = SwordQiReleaseTip;
-                if (movement.FacesLeft) offset.x = -offset.x;
-                offset = playerMovement.BodyOffsetInWorld(offset);
-                swordQi.Launch(tier, movement.Position, new GroundPoint(offset.x, offset.y), movement.FacesLeft,
-                    chargeProfiles[tier - 1]);
+                swordQi.Launch(tier, movement.Position, movement.FacesLeft, chargeProfiles[tier - 1]);
             }
 
             if (!swordQi.IsFlying || swordQi.HasHit) return default;

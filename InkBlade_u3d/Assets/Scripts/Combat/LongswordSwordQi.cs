@@ -9,6 +9,10 @@ namespace InkBlade.Combat
         private static readonly int[] FlightTicks = { 20, 24, 28 };
         private static readonly float[] FlightReach = { 2.10f, 3.15f, 4.70f };
 
+        // World units from the feet, calibrated to the original Practice pose at its default scale.
+        private const float ReleaseForward = 1.334715f;
+        private const float ReleaseHeight = 1.3595855f;
+
         private Vector2 origin;
         private float launchDepth;
         private float travel;
@@ -24,6 +28,12 @@ namespace InkBlade.Combat
         public float Progress => (float)Age / (Duration - 1);
         public float GroundDepth => launchDepth;
         public Vector2 Tip => new Vector2(TipX(Age), origin.Y);
+
+        public void Launch(int tier, Vector2 feet, bool facesLeft, CombatStrike hit)
+        {
+            var offset = new Vector2(facesLeft ? -ReleaseForward : ReleaseForward, ReleaseHeight);
+            Launch(tier, feet, offset, facesLeft, hit);
+        }
 
         public void Launch(int tier, Vector2 feet, Vector2 tipOffset, bool facesLeft, float hitDamage)
         {

@@ -200,8 +200,6 @@ namespace InkBlade
             if (practiceAttack != null) practiceAttack.TickEffects(movement.FacesLeft);
         }
 
-        internal Vector2 BodyOffsetInWorld(Vector2 offset) => bodyTransform.TransformVector(offset);
-
         private void Update()
         {
             ApplyPose(moving);
