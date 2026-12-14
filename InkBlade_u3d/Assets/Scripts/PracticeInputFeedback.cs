@@ -38,7 +38,7 @@ namespace InkBlade
             move.Enable();
         }
 
-        private void Update()
+        private void FixedUpdate()
         {
             marker.color = move.ReadValue<Vector2>() == Vector2.zero ? idleColor : pressedColor;
         }

@@ -35,6 +35,11 @@ def project():
     for package, expected in (("com.unity.inputsystem", "1.14.2"), ("com.unity.2d.sprite", "1.0.0")):
         require(packages.get(package) == expected, f"{package}: expected {expected}")
     build = (settings / "EditorBuildSettings.asset").read_text(encoding="utf-8")
+    input_asset = ASSETS / "Input/InkBladeSettings.asset"
+    input_guid = field(input_asset.with_suffix(".asset.meta").read_text(encoding="utf-8"), "guid")
+    require(f"guid: {input_guid}," in field(build, "com.unity.input.settings")
+            and field(input_asset.read_text(encoding="utf-8"), "m_UpdateMode") == "2",
+            "P2-04: expected ProcessEventsInFixedUpdate on the active Input Settings asset")
     scenes = re.findall(r"- enabled: 1\n +path: (.+)", build)
     require(scenes == ["Assets/Scenes/Entry.unity", "Assets/Scenes/Practice.unity"], f"Scenes: {scenes}")
     for path in scenes:

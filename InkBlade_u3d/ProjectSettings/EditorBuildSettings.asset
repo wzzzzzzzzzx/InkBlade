@@ -11,4 +11,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Practice.unity
     guid: 158e707779f54746b7a3ae9c2a9a3d2e
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.input.settings: {fileID: 11400000, guid: 56b36673f283141e68e6700a44bfbf73, type: 2}
