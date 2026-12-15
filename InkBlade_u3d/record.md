@@ -9,7 +9,7 @@
 | 版本标签 | 对应阶段 | 状态 |
 | --- | --- | --- |
 | `v1.0.0` | 旧版 C++ 原型 | 已存在 |
-| `unity-v0.1.0` | 当前 Unity P3-01 快照 | 已在本地建立，指向修复前的 `8895b36` |
+| `unity-v0.1.0` | 当前 Unity P3-01 快照 | [已发布](https://github.com/wzzzzzzzzzx/InkBlade/tree/unity-v0.1.0)，指向修复前的 `8895b36` |
 | `unity-v0.2.0` | P3 完整验收 | 后续创建 |
 | `unity-v0.3.0` | P4 角色系统验收 | 后续创建 |
 | `unity-v1.0.0` | Unity 首版正式交付 | 后续创建 |
@@ -19,6 +19,10 @@
 - 恢复时将仓库克隆到新目录。检出需要的标签可复现历史状态，最新修复从 main 获取。核对提交号后运行 `python3 InkBlade_u3d/Tools/check.py`，再用锁定的 Unity 编辑器从 Entry 进入 Practice。旧版 v1.0.0 只含 C++ 原型。
 
 ## 遇到的问题与解决办法
+
+### 2026-12-15 · GitHub 恢复验证
+
+从公开仓库匿名克隆后，分别验证了修复前标签与修复后的 [主线提交](https://github.com/wzzzzzzzzzx/InkBlade/commit/7c0946bb492f912a59b9bc6bb996ca4fb86a8ea1)。两版快速检查均通过，主线在 Unity 中首次导入、从 Entry 进入 Practice 并完成固定帧回归。[查看验证证据](records/testing/evidence/2026-12-15-github-restore.txt)
 
 ### 2026-12-14 · 恢复快照与两项高风险修复
 

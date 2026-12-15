@@ -1,0 +1,48 @@
+2026-12-15 · GitHub 公开仓库恢复验证
+macOS arm64 / Unity 2022.3.62f3c1 / Input System 1.14.2 / 工程 0.1.0
+
+从 https://github.com/wzzzzzzzzzx/InkBlade.git 匿名克隆。禁用凭据辅助程序，副本未引用本地对象库。
+git fsck --full 退出 0，验收时 main 历史共 21 个提交。
+main 7c0946bb492f912a59b9bc6bb996ca4fb86a8ea1
+unity-v0.1.0 8895b368bf87dd4e1b5b64354cae271042467d01
+v1.0.0 75a418119ab69cf46098fdebdb6bda5b3736a173
+main:InkBlade_c++ 与 9396277 的根树相同，均为 54086a90c2331b0df6ec71f731f3d6d0181e863c。
+没有下载本机备份、Library 或含设备名片段的远程桌面截图。
+
+修复前快照 · 从远端克隆导出 unity-v0.1.0 的 InkBlade_u3d 并执行 python3 Tools/check.py
+PASS P0  Unity 2022.3.62f3c1, packages, Entry -> Practice, 60 Hz, Combat boundary
+PASS P1/P2 movement, jump, dodge, hit, armor, energy, reset
+PASS P3-01 Longsword: 3 stages, window 30, tiers, parry
+PASS P3-01 Broadsword: 2 stages, window 15, tiers, parry
+PASS P3-01 DualBlades: 5 stages, window 8, tiers, parry
+PASS Combat: 122 assertions
+PASS ART-01 Broadsword: 19 source PNGs, import settings and GUID set
+PASS ART-01 DualBlades: 22 source PNGs, import settings and GUID set
+PASS ART-01 Longsword: 39 poses, import settings, scene references and slot counts
+
+修复后主线 · 在远端克隆中执行 python3 InkBlade_u3d/Tools/check.py
+PASS P0  Unity 2022.3.62f3c1, packages, Entry -> Practice, 60 Hz, Combat boundary
+PASS P1/P2 movement, jump, dodge, hit, armor, energy, reset
+PASS P3-01 Longsword: 3 stages, window 30, tiers, parry
+PASS P3-01 Broadsword: 2 stages, window 15, tiers, parry
+PASS P3-01 DualBlades: 5 stages, window 8, tiers, parry
+PASS Combat: 126 assertions
+PASS ART-01 Broadsword: 19 source PNGs, import settings and GUID set
+PASS ART-01 DualBlades: 22 source PNGs, import settings and GUID set
+PASS ART-01 Longsword: 39 poses, import settings, scene references and slot counts
+
+按 testing.md 的固定帧场景回归流程，仅在新克隆中复制 Tools/PracticeRegression.cs 到 Assets。
+Unity -batchmode -nographics -executeMethod PracticeRegression.Run，首次导入并从 Entry 进入 Practice，退出码 0。
+以下为虚拟输入回归摘要。未执行实机手测或双平台构建。
+PRACTICE mode=ProcessEventsInFixedUpdate
+PRACTICE keyboard moved=True
+PRACTICE case=0 hz=30 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=1 hz=60 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=2 hz=120 y=0.8 press=20ms release=502ms received=33.3/516.7ms held=29 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=3 hz=60 y=0.8 press=20ms release=1552ms received=33.3/1566.7ms held=92 tier=3 launch=8 hp=482.5 ok=True
+PRACTICE case=4 hz=60 y=1.25 press=20ms release=1552ms received=33.3/1566.7ms held=92 tier=3 launch=8 hp=482.5 ok=True
+PRACTICE case=5 hz=30 y=0.8 press=20ms release=24ms received=0.0/33.3ms held=0 tier=0 launch=0 hp=1000 ok=True
+PRACTICE case=6 hz=30 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE case=7 hz=60 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE case=8 hz=120 y=0.8 press=20ms release=520ms received=33.3/533.3ms held=30 tier=1 launch=8 hp=1000 ok=True
+PRACTICE failures=0
